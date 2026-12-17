@@ -1,0 +1,54 @@
+/* visual Central (mesmo estilo do app Central do Marcos) */
+:root{--glass:rgba(255,255,255,.82)}
+#drawer{background:#f4f6fb}
+#drawer .dh{position:relative;flex-direction:row;align-items:flex-end;padding:calc(14px + env(safe-area-inset-top,0px)) 18px 14px;border:0;background:linear-gradient(var(--line) 1px,transparent 1px) 0 0/48px 48px,linear-gradient(90deg,var(--line) 1px,transparent 1px) 0 0/48px 48px,#f4f6fb}
+@media(max-width:899px){#drawer .dh{padding-top:calc(16px + env(safe-area-inset-top,0px))}}
+#drawer .dh::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 30%,#f4f6fb);pointer-events:none}
+#drawer .dh>*{position:relative;z-index:1}
+#dT{font-weight:900!important;font-stretch:120%;text-transform:uppercase;font-size:32px!important;letter-spacing:-.01em;line-height:.95}
+#dT::after{content:".";color:var(--sig)}
+#dT::before{content:"[ URGI · CENTRAL ]";display:flex;align-items:center;gap:6px;font-size:10.5px;font-stretch:100%;letter-spacing:.26em;color:var(--mut);margin-bottom:10px;font-weight:800}
+#drawer .x{border-radius:50%;background:#fff;box-shadow:0 6px 16px -8px rgba(11,20,51,.5)}
+.db{background:#f4f6fb}
+.sv,.card,.os,.mais,#fBox:not(:empty){border-radius:22px!important;border-color:rgba(11,20,51,.08)!important;box-shadow:0 10px 26px -20px rgba(11,20,51,.55);background:#fff}
+.sv{transition:transform .16s,box-shadow .16s}.sv:active{transform:scale(.985)}
+.lucro,.agora,.sug{border-radius:26px!important;background:radial-gradient(120% 90% at 100% 0%,#1A3FE066,transparent 60%),#0B1433!important}
+.agora.paz{background:#e7f6ec!important}
+.lucro>b,.agora .big{font-stretch:118%;font-weight:900!important;letter-spacing:-.02em}
+.seg{border-radius:18px!important;background:#e6eaf6!important}.seg [aria-pressed=true]{background:var(--ac)!important;color:#fff!important;box-shadow:0 8px 18px -8px #1A3FE0!important}
+.seg [aria-pressed=true] b{background:#fff!important;color:var(--ac)!important}
+.cats [aria-pressed=true]{background:var(--ac)!important;border-color:var(--ac)!important}
+.et{text-transform:uppercase;letter-spacing:.06em;font-size:13px!important;font-weight:900!important}
+.btn{border-radius:99px!important;font-weight:850!important}
+.sv .vz{border-radius:99px!important;text-transform:uppercase;letter-spacing:.05em;font-size:14px!important;box-shadow:0 10px 22px -12px #FF6A1F}
+#bq,.bus,input,select,textarea{border-radius:16px!important}
+.rv{animation:tup .55s cubic-bezier(.2,.8,.2,1) both}@keyframes tup{from{opacity:0;transform:translateY(16px)}}
+/* menu do celular flutuante */
+@media(max-width:899px){
+ #nav{left:10px!important;right:10px!important;bottom:calc(8px + env(safe-area-inset-bottom,0px))!important;padding:6px!important;border-radius:26px;border:1px solid rgba(11,20,51,.08)!important;background:var(--glass)!important;-webkit-backdrop-filter:saturate(1.6) blur(18px);backdrop-filter:saturate(1.6) blur(18px);box-shadow:0 18px 40px -16px rgba(11,20,51,.55);gap:2px}
+ #nav button{border-radius:20px;min-height:52px!important;font-weight:800!important}
+ #nav button.on:not(.mais){background:var(--ac);color:#fff!important;box-shadow:0 10px 22px -10px #1A3FE0}
+ #nav .mais{border-radius:20px!important}
+ .db{padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))!important}
+ .leg{bottom:calc(96px + env(safe-area-inset-bottom,0px))!important}
+ #toast{bottom:calc(100px + env(safe-area-inset-bottom,0px))!important}
+}
+/* topo do mapa e computador */
+.brand{border-radius:18px!important;font-size:19px!important;padding:11px 16px!important;display:flex;align-items:center}
+.brand i{margin-right:6px}.brand::before{content:"";width:24px;height:24px;border-radius:7px;margin-right:9px;background:url(../icon-192.png) center/cover}
+.pill{border-radius:99px!important;background:var(--glass)!important;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);font-weight:800!important}
+.pill.pri{background:var(--sig)!important;color:#0B1433!important}.pill.blue{background:var(--ac)!important;color:#fff!important}
+@media(min-width:900px){
+ #drawer{width:480px!important;box-shadow:-30px 0 60px -40px rgba(11,20,51,.6)}
+ body.dopen #top{right:500px!important}
+ #dT{font-size:40px!important}
+ .sv:hover,.card:hover{box-shadow:0 22px 40px -26px rgba(11,20,51,.6);transform:translateY(-2px)}
+ .card{transition:transform .16s,box-shadow .16s}
+ .pill kbd{font:700 10px Archivo;opacity:.5;border:1px solid currentColor;border-radius:5px;padding:0 5px;margin-left:4px}
+}
+/* entrada */
+#login{background:radial-gradient(80% 60% at 50% 0%,#1A3FE055,transparent 70%),linear-gradient(rgba(255,255,255,.06) 1px,transparent 1px) 0 0/48px 48px,linear-gradient(90deg,rgba(255,255,255,.06) 1px,transparent 1px) 0 0/48px 48px,#0B1433!important}
+#login .box{border-radius:28px!important;box-shadow:0 30px 60px -30px #000;animation:tup .6s cubic-bezier(.2,.8,.2,1) both}
+#login .box h2{font-stretch:120%;text-transform:uppercase;font-size:30px!important;display:flex;align-items:center;gap:10px}
+#login .box h2::before{content:"";width:40px;height:40px;border-radius:12px;background:url(../icon-192.png) center/cover;flex:none}
+@media(prefers-reduced-motion:reduce){.rv,#login .box{animation:none!important}}
