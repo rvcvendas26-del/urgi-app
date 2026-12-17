@@ -96,7 +96,7 @@ details.dob{background:#fff;border-radius:20px;margin-bottom:10px}.dob>summary{l
 const SB='https://fwpqsegxjxmulfvizliq.supabase.co';
 const KEY='sb_publishable_OTJxKksTbHj8Rlrl0WIWaw_me2BC6wE';
 const WA='5511918313755'; // número da URGI (só dígitos, com 55). Vazio = botão escondido
-const SERV=['Desentupidora','Chaveiro 24h','Caça vazamento','Eletricista','Guincho','Higienização','Dedetização','Ar-condicionado',"Caixa d'água",'Marido de aluguel','Carro socorro'];
+const SERV=['Chaveiro 24h','Borracheiro móvel','Guincho','Caçamba de entulho','Desentupidora','Dedetização'];
 const $=s=>document.querySelector(s);const app=$('#app');
 const rpc=async(fn,body)=>{const r=await fetch(SB+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});if(!r.ok)throw new Error(await r.text());return r.json()};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -113,7 +113,7 @@ const POST=(qp.get('p')||'').toLowerCase();if(/^[a-z0-9]{1,12}$/.test(POST)&&!TO
 /* ================= CADASTRO ================= */
 const F={tipo:'autonomo',servicos:[],raio_km:10,fotos:[]};
 let step=0;
-const VER='23';
+const VER='24';
 /* texto do cadastro sobrevive a uma recarga da página; fotos não são guardadas */
 const RASC=['nome','cpf','nasc','telefone','email','tipo','cnpj','empresa','servicos','experiencia','cep','num','rua','bairro','cidade','lat','lng','raio_km','pix','vWa','vEm'];
 const guarda=()=>{try{const o={step:Math.min(step,3)};RASC.forEach(k=>o[k]=F[k]);sessionStorage.setItem('urgi_rasc',JSON.stringify(o))}catch(e){}};
@@ -199,10 +199,11 @@ function render(){
     step=1;render();scrollTo(0,0)}}
   if(step===1){app.innerHTML=`<h1>O que você faz?</h1><p class="sub">Marque tudo o que você atende. Só vai receber tarefas dessas áreas.</p>${bar()}
   <div class="card"><h2>2. Suas áreas</h2><div class="chips" id="sv">${SERV.map(s=>`<label class="${F.servicos.includes(s)?'on':''}"><input type="checkbox" value="${esc(s)}">${esc(s)}</label>`).join('')}</div>
+  <p class="hint">Caçamba de entulho é para empresa com CNPJ e cadastro na prefeitura. Você recebe um valor combinado por caçamba, e não uma porcentagem.</p>
   <label>Sua experiência (opcional)</label><textarea id="exp" rows="3" placeholder="Ex.: 8 anos com desentupimento, tenho máquina rotativa">${esc(F.experiencia)}</textarea>
   ${nav(true)}</div>`;
   $('#sv').querySelectorAll('label').forEach(l=>l.onclick=e=>{e.preventDefault();const v=l.querySelector('input').value;const i=F.servicos.indexOf(v);i<0?F.servicos.push(v):F.servicos.splice(i,1);l.classList.toggle('on')});
-  $('#bk').onclick=()=>{step=0;render()};$('#nx').onclick=()=>{F.experiencia=$('#exp').value;if(!F.servicos.length)return err('Marque pelo menos uma área.');step=2;render()}}
+  $('#bk').onclick=()=>{step=0;render()};$('#nx').onclick=()=>{F.experiencia=$('#exp').value;F.servicos=F.servicos.filter(x=>SERV.includes(x));if(!F.servicos.length)return err('Marque pelo menos uma área.');if(F.servicos.includes('Caçamba de entulho')&&onlyD(F.cnpj).length!==14)return err('Caçamba de entulho é só para empresa com CNPJ. Volte, escolha MEI ou Empresa e coloque o CNPJ.');step=2;render()}}
   if(step===2){app.innerHTML=`<h1>Onde você atende?</h1><p class="sub">Usamos seu endereço base para mandar tarefas perto de você.</p>${bar()}
   <div class="card"><h2>3. Área de atendimento</h2>
   <div class="row"><div><label>CEP</label><input id="cep" inputmode="numeric" value="${esc(F.cep)}"></div><div><label>Número</label><input id="num" inputmode="numeric" value="${esc(F.num)}"></div></div>
