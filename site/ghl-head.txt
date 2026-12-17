@@ -1,4 +1,4 @@
-<meta property="og:title" content="Precisou de serviço urgente? Chama a URGI."><meta property="og:image" content="https://app.urgi.com.br/site/icon-512.png"><meta property="og:url" content="https://urgi.com.br/"><meta name="theme-color" content="#0B1433">
+<meta name="google-site-verification" content="nl2dH4D9ktVM-G6ZhfwW479AZNUPbMxRxTYi3V88o1w"><meta property="og:title" content="Precisou de serviço urgente? Chama a URGI."><meta property="og:image" content="https://app.urgi.com.br/site/icon-512.png"><meta property="og:url" content="https://urgi.com.br/"><meta name="theme-color" content="#0B1433">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..900&family=Instrument+Serif:ital@1&display=swap">
 <link rel="stylesheet" href="https://app.urgi.com.br/site/lib/leaflet.css">
 <style>html{scroll-behavior:smooth;scroll-padding-top:90px}body{margin:0;background:#f4f6fb}:root{--bg:#f4f6fb;--card:#fff;--line:rgba(11,20,51,.10);--tx:#0B1433;--mut:#5f656c;--ac:#1A3FE0;--ac2:#7C93FF;--wa:#25d366;--sig:#FF6A1F;--ink:#0B1433}
