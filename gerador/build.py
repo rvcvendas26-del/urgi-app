@@ -3,7 +3,7 @@ from dados import *
 from dados2 import K,X
 from lugares import LUG,T
 AQUI=os.path.dirname(os.path.abspath(__file__)); ROOT=os.environ.get('RAIZ') or os.path.dirname(AQUI); OUT=ROOT+'/servicos'; BASE='https://app.urgi.com.br/servicos/'
-WA='5511918313755'; HOJE=os.environ.get('HOJE') or (datetime.datetime.utcnow()-datetime.timedelta(hours=3)).date().isoformat(); BASE_DIA='2026-12-17'
+WA='5511918313755'; HOJE=os.environ.get('HOJE') or (datetime.datetime.now(datetime.timezone.utc)-datetime.timedelta(hours=3)).date().isoformat(); BASE_DIA='2026-12-17'
 e=html.escape
 IMG={'desentupidora':'desentupidora','chaveiro':'chaveiro','borracheiro':'borracheiro','guincho':'guincho','cacamba':'cacamba','dedetizacao':'dedetizacao'}
 def wa(msg): return f'https://wa.me/{WA}?text='+U.quote(msg)
@@ -53,7 +53,7 @@ def page(slug,srv,nomeh1,linhas,title,desc,sub,cidade,caso,dets,faq,links,trilha
     d=f'{OUT}/{slug}'; os.makedirs(d,exist_ok=True); open(d+'/index.html','w').write(h); PG.append((url,title,desc,dia))
 def hubslug(srv,c='guarulhos'): return f'{srv}-{c}'
 def corta(t,n=155): return t if len(t)<=n else t[:n].rsplit(' ',1)[0].rstrip(',.:;')+'...'
-V='7'
+V='8'
 shutil.rmtree(OUT,ignore_errors=True); os.makedirs(OUT)
 PR={s:[p for p in P if p[1]==s] for s in S}
 def pslug(p): return p[0] if 'guarulhos' in p[0] or 'Guarulhos' not in p[2] else p[0]+'-guarulhos'
