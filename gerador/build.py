@@ -1,95 +1,87 @@
 import os,json,html,shutil,datetime,urllib.parse as U
 from dados import *
+from dados2 import K,X
 ROOT='/home/claude/urgi-app'; OUT=ROOT+'/servicos'; BASE='https://app.urgi.com.br/servicos/'
 WA='5511918313755'; HOJE=datetime.date.today().isoformat()
 e=html.escape
 IMG={'desentupidora':'desentupidora','chaveiro':'chaveiro','borracheiro':'borracheiro','guincho':'guincho','cacamba':'cacamba','dedetizacao':'dedetizacao'}
-CSS='''@font-face{font-family:Archivo;src:url(/servicos/archivo.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:swap}
-:root{--ac:#1A3FE0;--sig:#FF6A1F;--ink:#0B1433;--bg:#f4f6fb;--mut:#525b72;--line:rgba(11,20,51,.14);--wa:#128C4A}
-*{box-sizing:border-box;margin:0;padding:0}html{-webkit-text-size-adjust:100%}
-body{font:17px/1.6 Archivo,system-ui,sans-serif;color:var(--ink);background:var(--bg);padding-bottom:84px}
-a{color:var(--ac)}a:focus-visible{outline:3px solid var(--sig);outline-offset:3px}
-.w{max-width:1040px;margin:0 auto;padding:0 20px}
-header{background:#fff;border-bottom:1px solid var(--line)}header .w{display:flex;justify-content:space-between;align-items:center;min-height:62px;gap:16px}
-.lg{font-weight:800;font-stretch:125%;font-size:24px;text-decoration:none;color:var(--ink);letter-spacing:-.01em}.lg i{color:var(--sig);font-style:normal}
-header nav a{font-size:15px;font-weight:600;text-decoration:none;display:inline-block;padding:12px 0}
-.mg{font-size:14px;color:var(--mut);padding:16px 0 0}.mg a{color:var(--mut)}
-.hero{display:grid;gap:26px;padding:20px 0 36px}
-h1{font-size:clamp(31px,6.4vw,54px);line-height:1.06;font-weight:800;font-stretch:112%;letter-spacing:-.02em;text-wrap:balance}
-h2{font-size:clamp(23px,3.6vw,31px);line-height:1.18;font-weight:800;font-stretch:108%;letter-spacing:-.01em;margin-bottom:14px;text-wrap:balance}
-h3{font-size:18px;line-height:1.35;margin-bottom:4px}
-.ld{font-size:19px;line-height:1.55;margin:16px 0 22px;max-width:60ch}
-.bt{display:inline-flex;align-items:center;justify-content:center;min-height:56px;padding:12px 26px;border-radius:14px;background:var(--wa);color:#fff;font-weight:700;font-size:18px;text-decoration:none;text-align:center}
-.bt:hover{background:#0e763e}.sb{font-size:15px;color:var(--mut);margin-top:10px}
-.hero img{width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;border-radius:18px;display:block}
-.cap{font-size:13px;color:var(--mut);margin-top:6px}
-section{padding:34px 0;border-top:1px solid var(--line)}p{max-width:68ch}p+p{margin-top:12px}
-.ag{background:var(--ink);color:#fff;border-radius:18px;padding:26px 24px;margin:0 0 34px}.ag ol{padding-left:24px}.ag li{margin:10px 0;max-width:64ch}.ag li::marker{color:var(--sig);font-weight:800}
-.ps{display:grid;gap:18px}.ps div{border-left:4px solid var(--ac);padding-left:16px}.ps p{color:var(--mut)}
-.fq{display:grid;gap:22px}.fq p{color:#333c55}
-.ls{list-style:none;display:grid;gap:0 28px}.ls a{display:block;padding:13px 0;border-bottom:1px solid var(--line);text-decoration:none;font-weight:600}.ls a:hover{text-decoration:underline}
-.fim{background:var(--ac);color:#fff;border-radius:18px;padding:30px 24px;margin:10px 0 40px}.fim p{margin:0 0 18px}
-footer{font-size:14px;color:var(--mut);padding:24px 0 34px;border-top:1px solid var(--line)}footer p+p{margin-top:6px}
-.fx{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom));z-index:5}.fx .bt{width:100%;min-height:54px}
-@media(min-width:800px){body{padding-bottom:0}.fx{display:none}.hero{grid-template-columns:1.15fr .85fr;gap:44px;align-items:center;padding:30px 0 50px}.ps{grid-template-columns:repeat(3,1fr)}.ls{grid-template-columns:1fr 1fr}.ag{padding:32px 36px}.fim{padding:40px}.fq{grid-template-columns:1fr 1fr;gap:28px 44px}section{padding:46px 0}}'''
 def wa(msg): return f'https://wa.me/{WA}?text='+U.quote(msg)
 PG=[]
-def page(slug,srv,h1,title,desc,lead,msg,corpo,faq,trilha):
-    url=BASE+(slug+'/' if slug else ''); b=e(wa(msg)); img=f'/site/img/{IMG[srv]}.webp' if srv else None
-    ld=[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":i+1,"name":n,"item":u} for i,(n,u) in enumerate(trilha+[(h1,url)])]}]
-    if srv: ld.append({"@type":"Service","name":S[srv][0],"serviceType":S[srv][0],"url":url,"areaServed":[{"@type":"City","name":c} for c in C.values()],"provider":{"@type":"Organization","name":"URGI Serviços","legalName":"RVC VENDAS LTDA","url":"https://urgi.com.br/","email":"urgiservicos@gmail.com"}})
+ZAP='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15L2 22l5.2-1.4A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.200-1.200l-.3-.2-3.100.8.8-3-.2-.3A8.200 8.200 0 1 1 12 20.200zm4.500-6.100c-.2-.1-1.500-.7-1.700-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.700 6.700 0 0 1-3.300-2.900c-.3-.4.300-.4.700-1.300.1-.2 0-.3 0-.5l-.8-1.800c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.5.1-.7.300-.8.800-1 1.700-.8 2.700.3 1.400 1.100 2.600 2.200 3.700 1.700 1.700 3.300 2.200 4.400 2.400 1 .2 1.900-.1 2.400-.7.300-.4.500-.9.400-1.300 0-.2-.2-.3-.8-.6z"/></svg>'
+def bt(url,txt,c='bt'): return f'<a class="{c}" href="{e(url)}" rel="nofollow noopener">{ZAP}{txt}</a>'
+def det(q,h,o=False): return f'<details{" open" if o else ""}><summary>{e(q)}</summary>{h}</details>'
+def par(x): return f'<p>{e(x)}</p>'
+def page(slug,srv,nomeh1,linhas,title,desc,sub,cidade,caso,dets,faq,links,trilha,tit_links='Outro problema?'):
+    url=BASE+(slug+'/' if slug else ''); x=X[srv] if srv else None
+    msg=f'Olá! {caso}' ; b=wa(msg); img=f'/site/img/{IMG[srv]}.webp' if srv else None
+    cb=srv=='cacamba'
+    ld=[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":i+1,"name":n,"item":u} for i,(n,u) in enumerate(trilha+[(nomeh1,url)])]}]
+    prov={"@type":"Organization","name":"URGI Serviços","legalName":"RVC VENDAS LTDA","url":"https://urgi.com.br/","logo":"https://app.urgi.com.br/site/perfil/logo.jpg","email":"urgiservicos@gmail.com"}
+    ld.append({"@type":"Service","name":S[srv][0],"serviceType":S[srv][0],"url":url,"image":"https://app.urgi.com.br"+img,"description":desc,"areaServed":[{"@type":"City","name":c} for c in C.values()],"hoursAvailable":{"@type":"OpeningHoursSpecification","dayOfWeek":["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"],"opens":"00:00","closes":"23:59"},"provider":prov} if srv else prov)
     if faq: ld.append({"@type":"FAQPage","mainEntity":[{"@type":"Question","name":q,"acceptedAnswer":{"@type":"Answer","text":a}} for q,a in faq]})
-    fq='' if not faq else '<section><div class="w"><h2>Dúvidas comuns</h2><div class="fq">'+''.join(f'<div><h3>{e(q)}</h3><p>{e(a)}</p></div>' for q,a in faq)+'</div></div></section>'
+    l1,l2,(f1,f2)=linhas
+    h1=f'<h1><span class="l"><span>{e(l1)}</span></span>'+(f'<span class="l"><span class="ol">{e(l2)}</span></span>' if l2 else '')+f'<span class="l"><span>{e(f1)} <span class="it">{e(f2)}</span></span></span></h1>'
+    emp=x['emp'] if x else 'Serviços de urgência'
+    foto='' if not srv else f'<div class="ft"><img src="{img}" width="900" height="506" alt="{e(emp)} da URGI em atendimento" fetchpriority="high"><span class="il">Imagem ilustrativa</span><div class="tk"><span class="d"></span><div><b>{"Entrega, retirada e descarte" if cb else "Técnico conferido pela URGI"}</b><small>{"Tudo em um valor só" if cb else "Você recebe o nome e a foto antes da visita"}</small></div></div></div>'
+    sts=[('24h','para chamar, todos os dias'),('1 valor','com retirada e descarte') if cb else ('90 dias','de garantia por escrito'),('4 cidades','Guarulhos, Arujá, Itaquá e Mogi')]
+    corpo=''
+    if x:
+        corpo+=f'<section class="sec" style="padding-top:10px"><div class="w"><div class="pk rv"><h2>{e(x["perg"])}</h2><p>Toque e a conversa já abre com o seu caso escrito.</p><div class="op">'+''.join(f'<a href="{e(wa(msg+" "+o+"."))}" rel="nofollow noopener">{e(o)}<i>{ZAP}</i></a>' for o in x['op'])+'</div></div></div></section>'
+        E4=[('Você chama','Com foto e bairro'),('Recebe o valor','Nada começa sem você aprovar'),('A caçamba chega','No dia combinado') if cb else ('O técnico vai até você','Com nome e foto no seu link'),('Retirada e descarte','Já incluídos no valor') if cb else ('Resolvido','Com garantia por escrito')]
+        corpo+='<section class="stg rv"><div><h2>Chamou, <span class="it">'+('chegou.' if cb else 'resolveu.')+'</span></h2>'+''.join(f'<div class="ev"><i>{i+1}</i><div><b>{a}</b><small>{t}</small></div></div>' for i,(a,t) in enumerate(E4))+'</div><div class="ph"><div class="h"><span class="av">U</span><span>URGI Serviços<br><small>Conversa ilustrativa</small></span></div><div class="ch">'+''.join(f'<div class="bu {w}">{t}</div>' for w,t in x['chat'])+'</div></div></section>'
+        T3=[('Você sabe o preço antes','O valor final só vale com a sua aprovação.'),('Paga para a URGI','Pix ou cartão, com CNPJ e comprovante. Nada na mão de desconhecido.'),('Sem taxa surpresa','Entrega, retirada e descarte já estão no valor.') if cb else ('Garantia de 90 dias','Voltou o problema? Chame o mesmo número e o técnico volta.')]
+        corpo+='<section class="sec"><div class="w tr">'+''.join(f'<div class="rv"><b>{a}</b><p>{t}</p></div>' for a,t in T3)+'</div></section>'
+        tk=''.join(f'<span>{e(v["hub"])}</span><span>/</span>' for v in X.values())
+        corpo+=f'<div class="tick" aria-hidden="true"><div>{tk*4}</div></div>'
+        corpo+=f'<section class="sec"><div class="w mais"><div class="rv"><h2>Quer saber <span class="it">mais?</span></h2></div><div class="rv">{dets}'+''.join(det(q,par(a)) for q,a in faq)+'</div></div></section>'
+    corpo+=''.join(f'<section class="sec" style="padding-top:{"0" if x else "34px"}"><div class="w rv"><h2 style="font-size:clamp(26px,3.4vw,44px)">{e(t)}</h2><div class="lk">'+''.join(f'<a href="/servicos/{s}/">{e(n)}</a>' for s,n in L_)+'</div></div></section>' for t,L_ in links)
     h=f'''<!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>{e(title)}</title><meta name="description" content="{e(desc)}"><link rel="canonical" href="{url}"><meta name="theme-color" content="#1A3FE0">
-<meta property="og:type" content="website"><meta property="og:locale" content="pt_BR"><meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}"><meta property="og:url" content="{url}"><meta property="og:image" content="https://app.urgi.com.br{img or '/icon-512.png'}">
-<link rel="icon" href="/icon-192.png"><link rel="preload" href="/servicos/archivo.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/servicos/p.css">
+<title>{e(title)}</title><meta name="description" content="{e(desc)}"><link rel="canonical" href="{url}"><meta name="theme-color" content="#f4f6fb">
+<meta property="og:type" content="website"><meta property="og:site_name" content="URGI Serviços"><meta property="og:locale" content="pt_BR"><meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}"><meta property="og:url" content="{url}"><meta property="og:image" content="https://app.urgi.com.br{img or '/site/perfil/capa.jpg'}">
+<link rel="icon" href="/icon-192.png"><link rel="preload" href="/servicos/archivo.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/servicos/p.css?v={V}"><script>document.documentElement.className='js'</script>
 <script type="application/ld+json">{json.dumps({"@context":"https://schema.org","@graph":ld},ensure_ascii=False).replace("</","<\\/")}</script></head><body>
-<header><div class="w"><a class="lg" href="https://urgi.com.br/">URGI<i>.</i></a><nav><a href="/servicos/">Todos os serviços</a></nav></div></header>
-<main><div class="w"><p class="mg">{' / '.join(f'<a href="{u}">{e(n)}</a>' for n,u in trilha) or 'URGI Serviços'}</p>
-<div class="hero"{'' if img else ' style="grid-template-columns:1fr"'}><div><h1>{e(h1)}</h1><p class="ld">{e(lead)}</p><a class="bt" href="{b}" rel="nofollow">Chamar no WhatsApp</a><p class="sb">Atendimento 24 horas. Você sabe o preço antes.</p></div>{f'<div><img src="{img}" width="900" height="506" alt="{e(S[srv][0])}: profissional atendendo" fetchpriority="high"><p class="cap">Imagem ilustrativa</p></div>' if img else ''}</div></div>
-{corpo}{fq}
-<div class="w"><div class="fim"><h2>{e("Conte o que aconteceu" if srv!="cacamba" else "Peça a sua caçamba")}</h2><p>{e("Mande o bairro e uma foto, se puder. A central responde com a previsão de preço." if srv!="cacamba" else "Mande o bairro, o dia e o que vai jogar fora. A central responde com o valor.")}</p><a class="bt" href="{b}" rel="nofollow">Chamar no WhatsApp</a></div></div></main>
-<footer><div class="w"><p>URGI Serviços, RVC VENDAS LTDA, CNPJ 66.927.529/0001-63</p><p>Guarulhos, Arujá, Itaquaquecetuba e Mogi das Cruzes</p><p><a href="/politicas/">Políticas</a></p></div></footer>
-<div class="fx"><a class="bt" href="{b}" rel="nofollow">Chamar no WhatsApp</a></div></body></html>'''
+<nav class="nav"><a class="logo" href="https://urgi.com.br/">URGI<i>.</i></a><ul><li><a href="/servicos/">Serviços</a></li><li><a href="https://urgi.com.br/">Conheça a URGI</a></li></ul>{bt(b,"Chamar")}</nav>
+<main><header class="hero"><div class="w"><div class="hg"{"" if srv else " style='grid-template-columns:1fr'"}><div><p class="live">{e(emp)}, 24 horas</p>{h1}<p class="sub">{e(sub)}</p>{bt(b,"Chamar no WhatsApp","bt big")}<p class="ob">{e("Diga o bairro e o dia. Você recebe o valor na conversa." if cb else "Mande uma foto. Você recebe a previsão de preço na conversa.")}</p></div>{foto}</div>
+<div class="st">{"".join(f"<div><b>{a}</b>{t}</div>" for a,t in sts)}</div></div></header>
+{corpo}
+<section class="fim"><div class="w rv"><h2>{e("Precisa agora?")}<br><span class="it">Chama a Urgi.</span></h2>{bt(b,"Chamar no WhatsApp","bt big")}</div></section></main>
+<footer><div class="w"><a class="logo" href="https://urgi.com.br/">URGI<i>.</i></a><p>RVC VENDAS LTDA<br>CNPJ 66.927.529/0001-63</p><p>Guarulhos, Arujá,<br>Itaquaquecetuba e Mogi das Cruzes</p><p><a href="/servicos/">Todos os serviços</a><br><a href="/politicas/">Privacidade e termos</a></p></div></footer>
+<div class="fx">{bt(b,"Chamar no WhatsApp")}</div><script src="/servicos/p.js?v={V}" defer></script></body></html>'''
     d=f'{OUT}/{slug}'; os.makedirs(d,exist_ok=True); open(d+'/index.html','w').write(h); PG.append((url,title,desc))
-def sec(t,x): return f'<section><div class="w"><h2>{e(t)}</h2>{x}</div></section>'
-def lista(l): return '<ul class="ls">'+''.join(f'<li><a href="/servicos/{s}/">{e(n)}</a></li>' for s,n in l)+'</ul>'
-def passos(srv):
-    if srv=='cacamba': x=[('Conte o que precisa','Bairro, dia e tipo de material.'),('Pague antes da entrega','Um valor só, com entrega, retirada e descarte, por Pix ou cartão.'),('Receba a caçamba','Encha até a borda e avise quando for para retirar.')]
-    else: x=[('Conte o que aconteceu','Foto ou vídeo ajuda a acertar o preço.'),('Receba a previsão','E o nome e a foto do profissional antes da visita.'),('Pague para a URGI','Pix ou cartão, com garantia de 90 dias por escrito.')]
-    return sec('Como a URGI atende','<div class="ps">'+''.join(f'<div><h3>{a}</h3><p>{b}</p></div>' for a,b in x)+'</div>')
 def hubslug(srv,c='guarulhos'): return f'{srv}-{c}'
+def corta(t,n=155): return t if len(t)<=n else t[:n].rsplit(' ',1)[0].rstrip(',.:;')+'...'
+V='3'
 shutil.rmtree(OUT,ignore_errors=True); os.makedirs(OUT)
 PR={s:[p for p in P if p[1]==s] for s in S}
 def pslug(p): return p[0] if 'guarulhos' in p[0] or 'Guarulhos' not in p[2] else p[0]+'-guarulhos'
 for srv,(nome,tit,lead,msg) in S.items():
+    x=X[srv]
     for c,cn in C.items():
-        g=c=='guarulhos'; h1=tit if g else (f'{nome} 24 horas em {cn}' if srv not in('cacamba','dedetizacao') else (f'Aluguel de caçamba de entulho em {cn}' if srv=='cacamba' else f'Dedetização em {cn}'))
         quanto=[p for p in PR[srv] if p[0].startswith('quanto')][0]
-        # cidades nao repetem o FAQ do hub: cada uma pega perguntas de problemas diferentes
         k=list(C).index(c); src=[p for p in PR[srv] if not p[0].startswith('quanto')]
-        fq=[src[(k*2)%7][6][0],src[(k*2+1)%7][6][1]]+([quanto[6][0]] if g else [])
-        corpo=sec(f'{nome} em {cn}: o que muda na sua região',f'<p>{e(L[srv,c])}</p><p><b>Bairros atendidos:</b> {e(B[c])}. Não achou o seu? Pergunte no WhatsApp.</p>')
-        corpo+=sec('Qual é o seu caso?',lista([(pslug(p),p[2]) for p in PR[srv]]))+passos(srv)
-        corpo2=sec(f'{nome} em outras cidades',lista([(hubslug(srv,d),f'{nome} em {dn}') for d,dn in C.items() if d!=c]))
-        title=h1+' | URGI'; desc=(f'{nome} em {cn}. '+lead)[:155].rsplit(' ',1)[0].rstrip(',.:')+'.' if len(f'{nome} em {cn}. '+lead)>155 else f'{nome} em {cn}. '+lead
-        page(hubslug(srv,c),srv,h1,title,desc,lead,f'{msg} em {cn}',corpo+corpo2,fq,[('Serviços',BASE)])
+        fq=[src[(k*2)%7][6][0],src[(k*2+1)%7][6][1]]+([quanto[6][0]] if c=='guarulhos' else [])
+        dets=det(f'{nome} em {cn}: como atendemos',par(L[srv,c]),True)+det('Bairros atendidos',par(B[c]+'. Não achou o seu? Pergunte no WhatsApp.'))
+        links=[('Qual é o seu caso?',[(pslug(p),K[p[0]]) for p in PR[srv]]),('Outras cidades',[(hubslug(srv,d),f'{nome} em {dn}') for d,dn in C.items() if d!=c])]
+        title=f'{x["hub"]} em {cn}: chame no WhatsApp | URGI'
+        desc=corta(f'{x["emp"]} em {cn}, com atendimento 24 horas. {lead} Chame no WhatsApp e receba o valor antes.')
+        page(hubslug(srv,c),srv,f'{nome} em {cn}',(x['hub'],f'em {cn}?' if len(cn)<11 else f'em {"Itaquá" if c.startswith("ita") else "Mogi"}?',x['fim']),title,desc,x['sub'],cn,f'{msg} em {cn}.',dets,fq,links,[('Serviços',BASE)])
     for p in PR[srv]:
-        slug,_,h1,lead,ag,res,fq=p
-        corpo='<div class="w"><div class="ag"><h2>'+('Antes de fechar' if slug.startswith('quanto') else 'Antes de chamar' if srv=='cacamba' or slug in('transporte-de-veiculo','desentupidora-para-condominio','chaveiro-para-empresa','dedetizacao-para-comercio','trocar-fechadura') else 'O que fazer agora')+'</h2><ol>'+''.join(f'<li>{e(x)}</li>' for x in ag)+'</ol></div></div>'
-        corpo+=sec('Como funciona na URGI' if slug.startswith('quanto') else 'Como é resolvido',f'<p>{e(res)}</p>')+passos(srv)
-        i=PR[srv].index(p); viz=[PR[srv][(i+j)%len(PR[srv])] for j in(1,2,3)]
-        rel=sec('Veja também',lista([(hubslug(srv),S[srv][1])]+[(pslug(q),q[2]) for q in viz]))
-        d=lead if len(lead)<=155 else lead[:155].rsplit(' ',1)[0].rstrip(',.:;')+'...'
-        t=h1+' | URGI'; t=t if len(t)<=65 else h1
-        page(pslug(p),srv,h1,t,d,lead,'Oi! Meu caso: '+h1.replace(' em Guarulhos','').rstrip('?'),corpo+rel,fq,[('Serviços',BASE),(S[srv][0],BASE+hubslug(srv)+'/')])
-# indice
-corpo=''.join(sec(S[s][0],lista([(hubslug(s,c),f'{S[s][0]} em {cn}') for c,cn in C.items()]+[(pslug(p),p[2]) for p in PR[s]])) for s in('borracheiro','chaveiro','guincho','cacamba','desentupidora','dedetizacao'))
-page('',None,'Qual é a sua urgência?','Serviços de urgência em Guarulhos e região | URGI','Borracheiro, chaveiro, guincho, caçamba, desentupidora e dedetização em Guarulhos, Arujá, Itaquaquecetuba e Mogi das Cruzes. Atendimento 24 horas.','Ache o seu problema na lista ou conte direto no WhatsApp. A URGI atende Guarulhos, Arujá, Itaquaquecetuba e Mogi das Cruzes.','Oi! Preciso de um serviço',corpo,[],[])
-shutil.copy('/home/claude/seo/archivo.woff2',OUT+'/archivo.woff2')
-open(OUT+'/p.css','w').write(CSS)
+        slug,_,h1a,lead,ag,res,fq=p; pr=slug.startswith('quanto')
+        dets=det('O valor muda com o quê?' if pr else 'O que pode ser',par(lead),True)+det('Antes de fechar' if pr else 'Enquanto espera','<ol>'+''.join(f'<li>{e(z)}</li>' for z in ag)+'</ol>')+det('Como funciona na URGI' if pr else 'Como resolvemos',par(res))
+        viz=[q for q in PR[srv] if q is not p]
+        links=[('Outro problema?',[(hubslug(srv),f'{x["hub"]} em Guarulhos')]+[(pslug(q),K[q[0]]) for q in viz])]
+        g='' if 'Dutra' in K[slug] else ' em Guarulhos'
+        fim=('Receba no','WhatsApp.') if pr or slug=='tamanho-de-cacamba' else ('Dá para','salvar.') if slug=='xx' else x['fim']
+        t=f'{K[slug]}{g}? {x["hub"]} | URGI'
+        if pr: t=f'{K[slug]}{g}: receba no WhatsApp | URGI'
+        desc=corta(f'{K[slug]}{g}? A URGI é uma empresa que vai até você, 24 horas. Chame no WhatsApp, mande uma foto e receba o valor antes.' if srv!='cacamba' else f'{K[slug]}{g}? A URGI entrega, retira e descarta em um valor só. Chame no WhatsApp e receba o valor antes.')
+        if pr: desc=corta(f'{K[slug]}{g}: mande uma foto no WhatsApp e receba a previsão antes da visita. A URGI atende 24 horas, com Pix, cartão e CNPJ.')
+        if slug=='quanto-custa-cacamba': desc=f'{K[slug]}{g}: valor único com entrega, retirada e descarte. Chame a URGI no WhatsApp e receba o valor antes.'
+        page(pslug(p),srv,h1a,(K[slug],'em Guarulhos?' if g else 'ou na Ayrton?',fim),t,desc,x['sub'],'Guarulhos',f'{msg} em Guarulhos. Meu caso: {K[slug].lower()}.' if g else f'{msg}. Meu caso: carro quebrou na rodovia.',dets,fq,links,[('Serviços',BASE),(S[srv][0],BASE+hubslug(srv)+'/')])
+ORD=('borracheiro','chaveiro','guincho','cacamba','desentupidora','dedetizacao')
+page('',None,'Serviços de urgência em Guarulhos',('Deu problema','em Guarulhos?',('Chama a','Urgi.')),'Serviços de urgência em Guarulhos, 24 horas | URGI','A URGI é uma empresa de serviços de urgência: borracheiro, chaveiro, guincho, caçamba, desentupidora e dedetização. Chame no WhatsApp.','Borracheiro, chaveiro, guincho, caçamba, desentupidora e dedetização. Um número só para resolver.','Guarulhos','Preciso de um serviço.','',[],[(X[s]['hub'],[(hubslug(s,c),cn) for c,cn in C.items()]+[(pslug(p),K[p[0]]) for p in PR[s]]) for s in ORD],[])
+for f in('p.css','p.js','serif.woff2'): shutil.copy('/home/claude/seo/'+f,OUT+'/'+f)
 open(ROOT+'/sitemap.xml','w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join(f'<url><loc>{u}</loc><lastmod>{HOJE}</lastmod></url>\n' for u,_,_ in PG)+'</urlset>\n')
 open(ROOT+'/robots.txt','w').write('User-agent: *\nAllow: /\nSitemap: https://app.urgi.com.br/sitemap.xml\n')
 print(len(PG)); assert len({u for u,_,_ in PG})==len(PG) and len({t for _,t,_ in PG})==len(PG) and len({d for *_,d in PG})==len(PG)
