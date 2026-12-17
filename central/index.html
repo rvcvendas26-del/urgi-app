@@ -155,8 +155,12 @@ const fone=t=>{t=String(t||'').replace(/\D/g,'');return t.length<=11?'55'+t:t};
 async function verWa(){try{const j=await fin('conta',{});WAON=!!j.wa;load.wa=1}catch(e){}}
 async function load(){
   if(!load.wa)verWa();
-  try{const j=await api('painel');if(!j.ok)return;ASON=!!j.asaas;IDON=!!j.ident;if(j.pct_mei){PM=+j.pct_mei;PC=+j.pct_cpf}P=j.parceiros;C=j.chamados.concat(XC.filter(x=>!j.chamados.some(c=>c.id===x.id)));draw()}catch(e){}
+  try{const j=await api('painel');if(!j.ok)return;ASON=!!j.asaas;IDON=!!j.ident;if(j.pct_mei){PM=+j.pct_mei;PC=+j.pct_cpf}P=j.parceiros;C=j.chamados.concat(XC.filter(x=>!j.chamados.some(c=>c.id===x.id)));draw();localiza()}catch(e){}
 }
+/* pedido que a IA abriu chega sem ponto no mapa: acha o endereço uma vez e guarda */
+const LOC=new Set();
+async function localiza(){for(const c of C.filter(c=>c.origem==='ia'&&c.lat==null&&c.endereco&&aberto(c)&&!LOC.has(c.id))){LOC.add(c.id);
+  for(const q of [[c.endereco,c.bairro,c.cidade],[c.bairro,c.cidade]]){if(!q.some(Boolean))continue;try{const r=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=br&q='+encodeURIComponent(q.filter(Boolean).join(', ')+', SP, Brasil')),j=await r.json();if(j[0]){const lat=+j[0].lat,lng=+j[0].lon;if((await api('local',{id:c.id,lat,lng})).ok){const x=C.find(y=>y.id===c.id);if(x){x.lat=lat;x.lng=lng}pinos()}break}}catch(e){}await new Promise(r=>setTimeout(r,1100))}}}
 function draw(){
   lyP.clearLayers();lyC.clearLayers();
   P.filter(p=>p.status==='homologado').forEach(p=>{const ps=pos(p);if(!ps)return;const on=live(p);
