@@ -1,8 +1,9 @@
-import os,json,html,shutil,datetime,urllib.parse as U
+import os,json,html,shutil,datetime,math,zlib,urllib.parse as U
 from dados import *
 from dados2 import K,X
-ROOT='/home/claude/urgi-app'; OUT=ROOT+'/servicos'; BASE='https://app.urgi.com.br/servicos/'
-WA='5511918313755'; HOJE=datetime.date.today().isoformat()
+from lugares import LUG,T
+AQUI=os.path.dirname(os.path.abspath(__file__)); ROOT=os.environ.get('RAIZ') or os.path.dirname(AQUI); OUT=ROOT+'/servicos'; BASE='https://app.urgi.com.br/servicos/'
+WA='5511918313755'; HOJE=os.environ.get('HOJE') or (datetime.datetime.utcnow()-datetime.timedelta(hours=3)).date().isoformat(); BASE_DIA='2026-12-17'
 e=html.escape
 IMG={'desentupidora':'desentupidora','chaveiro':'chaveiro','borracheiro':'borracheiro','guincho':'guincho','cacamba':'cacamba','dedetizacao':'dedetizacao'}
 def wa(msg): return f'https://wa.me/{WA}?text='+U.quote(msg)
@@ -11,28 +12,29 @@ ZAP='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M1
 def bt(url,txt,c='bt'): return f'<a class="{c}" href="{e(url)}" rel="nofollow noopener">{ZAP}{txt}</a>'
 def det(q,h,o=False): return f'<details{" open" if o else ""}><summary>{e(q)}</summary>{h}</details>'
 def par(x): return f'<p>{e(x)}</p>'
-def page(slug,srv,nomeh1,linhas,title,desc,sub,cidade,caso,dets,faq,links,trilha,tit_links='Outro problema?'):
+def page(slug,srv,nomeh1,linhas,title,desc,sub,cidade,caso,dets,faq,links,trilha,extra='',area=None,dia=BASE_DIA):
     url=BASE+(slug+'/' if slug else ''); x=X[srv] if srv else None
     msg=f'Olá! {caso}' ; b=wa(msg); img=f'/site/img/{IMG[srv]}.webp' if srv else None
     cb=srv=='cacamba'
     ld=[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":i+1,"name":n,"item":u} for i,(n,u) in enumerate(trilha+[(nomeh1,url)])]}]
     prov={"@type":"Organization","name":"URGI Serviços","legalName":"RVC VENDAS LTDA","url":"https://urgi.com.br/","logo":"https://app.urgi.com.br/site/perfil/logo.jpg","email":"urgiservicos@gmail.com"}
-    ld.append({"@type":"Service","name":S[srv][0],"serviceType":S[srv][0],"url":url,"image":"https://app.urgi.com.br"+img,"description":desc,"areaServed":[{"@type":"City","name":c} for c in C.values()],"hoursAvailable":{"@type":"OpeningHoursSpecification","dayOfWeek":["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"],"opens":"00:00","closes":"23:59"},"provider":prov} if srv else prov)
+    ld.append({"@type":"Service","name":S[srv][0],"serviceType":S[srv][0],"url":url,"image":"https://app.urgi.com.br"+img,"description":desc,"areaServed":[{"@type":"Place","name":area}] if area else [{"@type":"City","name":"Guarulhos"},{"@type":"AdministrativeArea","name":"Região Metropolitana de São Paulo"}],"hoursAvailable":{"@type":"OpeningHoursSpecification","dayOfWeek":["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"],"opens":"00:00","closes":"23:59"},"provider":prov} if srv else prov)
     if faq: ld.append({"@type":"FAQPage","mainEntity":[{"@type":"Question","name":q,"acceptedAnswer":{"@type":"Answer","text":a}} for q,a in faq]})
     l1,l2,(f1,f2)=linhas
     h1=f'<h1><span class="l"><span>{e(l1)}</span></span>'+(f'<span class="l"><span class="ol">{e(l2)}</span></span>' if l2 else '')+f'<span class="l"><span>{e(f1)} <span class="it">{e(f2)}</span></span></span></h1>'
     emp=x['emp'] if x else 'Serviços de urgência'
     foto='' if not srv else f'<div class="ft"><img src="{img}" width="900" height="506" alt="{e(emp)} da URGI em atendimento" fetchpriority="high"><span class="il">Imagem ilustrativa</span><div class="tk"><span class="d"></span><div><b>{"Entrega, retirada e descarte" if cb else "Técnico conferido pela URGI"}</b><small>{"Tudo em um valor só" if cb else "Você recebe o nome e a foto antes da visita"}</small></div></div></div>'
-    sts=[('24h','para chamar, todos os dias'),('1 valor','com retirada e descarte') if cb else ('90 dias','de garantia por escrito'),('4 cidades','Guarulhos, Arujá, Itaquá e Mogi')]
+    sts=[('24h','para chamar, todos os dias'),('1 valor','com retirada e descarte') if cb else ('90 dias','de garantia por escrito'),('Grande SP','e toda Guarulhos')]
     corpo=''
     if x:
         corpo+=f'<section class="sec" style="padding-top:10px"><div class="w"><div class="pk rv"><h2>{e(x["perg"])}</h2><p>Toque e a conversa já abre com o seu caso escrito.</p><div class="op">'+''.join(f'<a href="{e(wa(msg+" "+o+"."))}" rel="nofollow noopener">{e(o)}<i>{ZAP}</i></a>' for o in x['op'])+'</div></div></div></section>'
         E4=[('Você chama','Com foto e bairro'),('Recebe o valor','Nada começa sem você aprovar'),('A caçamba chega','No dia combinado') if cb else ('O técnico vai até você','Com nome e foto no seu link'),('Retirada e descarte','Já incluídos no valor') if cb else ('Resolvido','Com garantia por escrito')]
-        corpo+='<section class="stg rv"><div><h2>Chamou, <span class="it">'+('chegou.' if cb else 'resolveu.')+'</span></h2>'+''.join(f'<div class="ev"><i>{i+1}</i><div><b>{a}</b><small>{t}</small></div></div>' for i,(a,t) in enumerate(E4))+'</div><div class="ph"><div class="h"><span class="av">U</span><span>URGI Serviços<br><small>Conversa ilustrativa</small></span></div><div class="ch">'+''.join(f'<div class="bu {w}">{t}</div>' for w,t in x['chat'])+'</div></div></section>'
+        corpo+='<section class="stg rv"><div><h2>Chamou, <span class="it">'+('chegou.' if cb else 'resolveu.')+'</span></h2>'+''.join(f'<div class="ev"><i>{i+1}</i><div><b>{a}</b><small>{t}</small></div></div>' for i,(a,t) in enumerate(E4))+'</div><div class="ph"><div class="h"><span class="av">U</span><span>URGI Serviços<br><small>Conversa ilustrativa</small></span></div><div class="ch">'+''.join(f'<div class="bu {w}">{t}</div>' for w,t in [(w,t if not area or cidade=='Guarulhos' else t.replace('Cumbica',cidade).replace('Vila Galvão',cidade).replace('Taboão',cidade).replace('Estou no Macedo','Estou aqui: '+cidade).replace('Gopoúva',cidade).replace('Picanço',cidade)) for w,t in x['chat']])+'</div></div></section>'
         T3=[('Você sabe o preço antes','O valor final só vale com a sua aprovação.'),('Paga para a URGI','Pix ou cartão, com CNPJ e comprovante. Nada na mão de desconhecido.'),('Sem taxa surpresa','Entrega, retirada e descarte já estão no valor.') if cb else ('Garantia de 90 dias','Voltou o problema? Chame o mesmo número e o técnico volta.')]
         corpo+='<section class="sec"><div class="w tr">'+''.join(f'<div class="rv"><b>{a}</b><p>{t}</p></div>' for a,t in T3)+'</div></section>'
         tk=''.join(f'<span>{e(v["hub"])}</span><span>/</span>' for v in X.values())
         corpo+=f'<div class="tick" aria-hidden="true"><div>{tk*4}</div></div>'
+        corpo+=extra
         corpo+=f'<section class="sec"><div class="w mais"><div class="rv"><h2>Quer saber <span class="it">mais?</span></h2></div><div class="rv">{dets}'+''.join(det(q,par(a)) for q,a in faq)+'</div></div></section>'
     corpo+=''.join(f'<section class="sec" style="padding-top:{"0" if x else "34px"}"><div class="w rv"><h2 style="font-size:clamp(26px,3.4vw,44px)">{e(t)}</h2><div class="lk">'+''.join(f'<a href="/servicos/{s}/">{e(n)}</a>' for s,n in L_)+'</div></div></section>' for t,L_ in links)
     h=f'''<!DOCTYPE html>
@@ -46,12 +48,12 @@ def page(slug,srv,nomeh1,linhas,title,desc,sub,cidade,caso,dets,faq,links,trilha
 <div class="st">{"".join(f"<div><b>{a}</b>{t}</div>" for a,t in sts)}</div></div></header>
 {corpo}
 <section class="fim"><div class="w rv"><h2>{e("Precisa agora?")}<br><span class="it">Chama a Urgi.</span></h2>{bt(b,"Chamar no WhatsApp","bt big")}</div></section></main>
-<footer><div class="w"><a class="logo" href="https://urgi.com.br/">URGI<i>.</i></a><p>RVC VENDAS LTDA<br>CNPJ 66.927.529/0001-63</p><p>Guarulhos, Arujá,<br>Itaquaquecetuba e Mogi das Cruzes</p><p><a href="/servicos/">Todos os serviços</a><br><a href="/politicas/">Privacidade e termos</a></p></div></footer>
+<footer><div class="w"><a class="logo" href="https://urgi.com.br/">URGI<i>.</i></a><p>RVC VENDAS LTDA<br>CNPJ 66.927.529/0001-63</p><p>Toda Guarulhos<br>e Grande São Paulo</p><p><a href="/servicos/">Todos os serviços</a><br><a href="/politicas/">Privacidade e termos</a></p></div></footer>
 <div class="fx">{bt(b,"Chamar no WhatsApp")}</div><script src="/servicos/p.js?v={V}" defer></script></body></html>'''
-    d=f'{OUT}/{slug}'; os.makedirs(d,exist_ok=True); open(d+'/index.html','w').write(h); PG.append((url,title,desc))
+    d=f'{OUT}/{slug}'; os.makedirs(d,exist_ok=True); open(d+'/index.html','w').write(h); PG.append((url,title,desc,dia))
 def hubslug(srv,c='guarulhos'): return f'{srv}-{c}'
 def corta(t,n=155): return t if len(t)<=n else t[:n].rsplit(' ',1)[0].rstrip(',.:;')+'...'
-V='5'
+V='7'
 shutil.rmtree(OUT,ignore_errors=True); os.makedirs(OUT)
 PR={s:[p for p in P if p[1]==s] for s in S}
 def pslug(p): return p[0] if 'guarulhos' in p[0] or 'Guarulhos' not in p[2] else p[0]+'-guarulhos'
@@ -79,10 +81,57 @@ for srv,(nome,tit,lead,msg) in S.items():
         if pr: desc=corta(f'{K[slug]}{g}: mande uma foto no WhatsApp e receba a previsão antes da visita. A URGI atende 24 horas, com Pix, cartão e CNPJ.')
         if slug=='quanto-custa-cacamba': desc=f'{K[slug]}{g}: valor único com entrega, retirada e descarte. Chame a URGI no WhatsApp e receba o valor antes.'
         page(pslug(p),srv,h1a,(K[slug],'em Guarulhos?' if g else 'ou na Ayrton?',fim),t,desc,x['sub'],'Guarulhos',f'{msg} em Guarulhos. Meu caso: {K[slug].lower()}.' if g else f'{msg}. Meu caso: carro quebrou na rodovia.',dets,fq,links,[('Serviços',BASE),(S[srv][0],BASE+hubslug(srv)+'/')])
+# ---------- fila de lugares: publica N por dia (ritmo.json)
+GEO=json.load(open(AQUI+'/geo.json')); RIT=json.load(open(AQUI+'/ritmo.json'))
+def h(t): return zlib.crc32(t.encode())
+def km(a,b): return math.hypot((a[0]-b[0])*110.6,(a[1]-b[1])*101.9)
+G0=GEO['guarulhos']
+PT=[dict(x,g=GEO[x['s']]) for x in LUG]+[dict(n=cn,p='em',s=c,g=GEO[c],f='b',t='',ref='',z='') for c,cn in C.items()]
+for x in PT: x['viz']=sorted((y for y in PT if y['s']!=x['s'] and not(x['s']=='sao-paulo' and y['f']!='c') and y['s']!='sao-paulo'),key=lambda y:km(x['g'],y['g']))[:9]
+FILA=[(x,s) for x in sorted(PT[:len(LUG)],key=lambda x:(x['f']!='g',km(x['g'],G0))) for s in ('borracheiro','chaveiro','guincho','cacamba','desentupidora','dedetizacao')]
+def agenda():
+    d0=datetime.date.fromisoformat(RIT[0][0]); hj=datetime.date.fromisoformat(HOJE); n=0; r=[]; d=d0
+    while d<=hj and n<len(FILA):
+        q=[v for k,v in RIT if k<=d.isoformat()][-1]
+        for it in FILA[n:n+q]: r.append((it,d.isoformat()))
+        n+=q; d+=datetime.timedelta(days=1)
+    return r
+PUB=agenda(); NO={f"{s}-{x['s']}" for (x,s),_ in PUB}|{hubslug(s,c) for s in S for c in C}
+def radar(x):
+    v=x['viz'][:8]; R=max(km(x['g'],y['g']) for y in v) or 1; o=[]; box=[(250,188,350,232)]
+    for y in v:
+        dx=(y['g'][1]-x['g'][1])*101.9/R; dy=-(y['g'][0]-x['g'][0])*110.6/R
+        px=300+dx*205; py=200+dy*150; w=len(y['n'])*7.4; ax='start' if px<600-w-24 else 'end'; tx=px+11 if ax=='start' else px-11
+        bx=(tx if ax=='start' else tx-w,py-11,tx+w if ax=='start' else tx,py+11)
+        if any(bx[0]<b[2] and bx[2]>b[0] and bx[1]<b[3] and bx[3]>b[1] for b in box): continue
+        box.append(bx); box.append((px-9,py-9,px+9,py+9)); o.append(f'<circle cx="{px:.0f}" cy="{py:.0f}" r="5" fill="#7C93FF"/><text x="{tx:.0f}" y="{py+5:.0f}" text-anchor="{ax}">{e(y["n"])}</text>')
+    an=''.join(f'<ellipse cx="300" cy="200" rx="{205*k/3:.0f}" ry="{150*k/3:.0f}" fill="none" stroke="rgba(124,147,255,.28)"/>' for k in(1,2,3))
+    L=len(x['n'])*11+30
+    return f'<svg class="rd" viewBox="0 0 600 400" role="img" aria-label="{e(x["n"])} e os vizinhos atendidos">{an}<g class="vr"><path d="M300 200L505 200A205 150 0 0 0 445 94z" fill="rgba(124,147,255,.22)"/></g>{"".join(o)}<circle class="po" cx="300" cy="200" r="12" fill="#FF6A1F"/><circle cx="300" cy="200" r="8" fill="#FF6A1F" stroke="#fff" stroke-width="3"/><g><rect x="{300-L/2:.0f}" y="214" width="{L:.0f}" height="28" rx="14" fill="#fff"/><text x="300" y="233" text-anchor="middle" style="fill:#0B1433;font-weight:800">{e(x["n"])}</text></g></svg>'
+MOD=['{N} fica perto de {r}. ','Quem está {p} {N} conhece bem {r}. ','A referência {p} {N} é {r}. ','{N}: {r}. ']
+for (x,srv),dia in PUB:
+    X_=X[srv]; nome,tit,lead,msg=S[srv]; slug=f"{srv}-{x['s']}"; H=h(slug); N=x['n']; em=f"{x['p']} {N}"
+    sub_l={'c':'','g':', em Guarulhos','s':f", {'no' if x['z']=='Centro' else 'na Zona'} {x['z']} de São Paulo"}[x['f']]
+    ref=x['ref']; a=f"Atendemos {em}{sub_l}. As referências por ali são {ref}. "
+    viz=[y['n'] for y in x['viz'][:5]]
+    src=[p for p in PR[srv] if not p[0].startswith('quanto')]; q=src[H%7]; al=[f for p in PR[srv] for f in p[6]]; k=(H//7)%len(al); fq=[al[k],al[(k+5)%len(al)],al[(k+11)%len(al)]]
+    dets=det(f'{nome} {em}: como atendemos',par(a+T[srv][x['t']]),True)+det('Também atendemos em volta',par(', '.join(viz[:-1])+' e '+viz[-1]+'. Toda Guarulhos e a Grande São Paulo estão na nossa área.'))+det(f'{K[q[0]]}? Faça isso enquanto espera' if srv!='cacamba' else f'{K[q[0]]}: antes de pedir','<ol>'+''.join(f'<li>{e(z)}</li>' for z in q[4])+'</ol>')
+    out=[(f"{s}-{x['s']}",X[s]['hub']) for s in S if s!=srv and f"{s}-{x['s']}" in NO]
+    per=[(f"{srv}-{y['s']}",y['n']) for y in x['viz'] if f"{srv}-{y['s']}" in NO]+[(hubslug(srv),'Guarulhos')]
+    per=list(dict.fromkeys(per))
+    links=[(f'{nome} perto de você',per)]+([(f'Outros serviços {em}',out)] if out else [])+[('Qual é o seu caso?',[(pslug(p),K[p[0]]) for p in PR[srv]])]
+    ext=f'<section class="sec" style="padding-bottom:0"><div class="stg rv zo"><div><h2>{'Entregamos' if srv=='cacamba' else 'Vamos até você'} <span class="it">{e(em)}.</span></h2><p>{e(f"Vizinhos atendidos: {viz[0]}, {viz[1]} e {viz[2]}.")}</p></div>{radar(x)}</div></section>'
+    loc=N if x['f']=='c' else f"{N}, {'Guarulhos' if x['f']=='g' else 'São Paulo'}"
+    title=f"{X_['hub']} {em}{'' if x['f']=='c' else ', Guarulhos' if x['f']=='g' else ', SP'} | URGI"
+    desc=corta(f"{X_['emp']} {em}{sub_l}. {lead} Chame no WhatsApp e receba o valor antes.")
+    page(slug,srv,f'{nome} {em}',(X_['hub'],f'{em}?',X_['fim']),title,desc,X_['sub'],N,f"{msg} {em}{'' if x['f']=='c' else ', Guarulhos' if x['f']=='g' else ', São Paulo'}.",dets,fq,links,[('Serviços',BASE),(nome,BASE+hubslug(srv)+'/')],ext,loc,dia)
 ORD=('borracheiro','chaveiro','guincho','cacamba','desentupidora','dedetizacao')
-page('',None,'Serviços de urgência em Guarulhos',('Deu problema','em Guarulhos?',('Chama a','Urgi.')),'Serviços de urgência em Guarulhos, 24 horas | URGI','A URGI é uma empresa de serviços de urgência: borracheiro, chaveiro, guincho, caçamba, desentupidora e dedetização. Chame no WhatsApp.','Borracheiro, chaveiro, guincho, caçamba, desentupidora e dedetização. Um número só para resolver.','Guarulhos','Preciso de um serviço.','',[],[(X[s]['hub'],[(hubslug(s,c),cn) for c,cn in C.items()]+[(pslug(p),K[p[0]]) for p in PR[s]]) for s in ORD],[])
-for f in('archivo.woff2','p.css','p.js','serif.woff2'): shutil.copy('/home/claude/seo/'+f,OUT+'/'+f)
-open(ROOT+'/sitemap.xml','w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join(f'<url><loc>{u}</loc><lastmod>{HOJE}</lastmod></url>\n' for u,_,_ in PG)+'</urlset>\n')
+page('',None,'Serviços de urgência em Guarulhos',('Deu problema','em Guarulhos?',('Chama a','Urgi.')),'Serviços de urgência em Guarulhos, 24 horas | URGI','A URGI é uma empresa de serviços de urgência: borracheiro, chaveiro, guincho, caçamba, desentupidora e dedetização. Chame no WhatsApp.','Borracheiro, chaveiro, guincho, caçamba, desentupidora e dedetização. Um número só para resolver.','Guarulhos','Preciso de um serviço.','',[],[(X[s]['hub'],[(pslug(p),K[p[0]]) for p in PR[s]]+[(hubslug(s,c),cn) for c,cn in C.items()]+[(f"{s}-{x['s']}",x['n']) for (x,q),_ in PUB if q==s]) for s in ORD],[])
+for f in('archivo.woff2','p.css','p.js','serif.woff2'): shutil.copy(AQUI+'/'+f,OUT+'/'+f)
+open(ROOT+'/sitemap.xml','w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join(f'<url><loc>{u}</loc><lastmod>{d}</lastmod></url>\n' for u,_,_,d in PG)+'</urlset>\n')
 open(ROOT+'/robots.txt','w').write('User-agent: *\nAllow: /\nSitemap: https://app.urgi.com.br/sitemap.xml\n')
-print(len(PG)); assert len({u for u,_,_ in PG})==len(PG) and len({t for _,t,_ in PG})==len(PG) and len({d for *_,d in PG})==len(PG)
-print([t for _,t,_ in PG if len(t)>65])
+U_={p[0] for p in PG}
+assert len(U_)==len(PG)==len({p[1] for p in PG})==len({p[2] for p in PG}),'repetido'
+NOVAS=[p[0] for p in PG if p[3]==HOJE]
+json.dump(NOVAS,open(AQUI+'/novas.json','w'))
+print(len(PG),'paginas,',len(NOVAS),'novas hoje, faltam',len(FILA)-len(PUB))

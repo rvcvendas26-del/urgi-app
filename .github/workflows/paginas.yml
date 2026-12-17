@@ -1,10 +1,32 @@
 name: Publicar paginas do dia
 on:
+  schedule:
+    - cron: '17 6 * * *'
   workflow_dispatch:
+  push:
+    paths: ['gerador/**']
 permissions:
-  contents: read
+  contents: write
+  pages: write
+concurrency: paginas
 jobs:
-  x:
+  publicar:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
-      - run: echo ok
+      - uses: actions/checkout@v4
+      - run: python3 gerador/build.py
+      - name: Salvar e publicar
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "URGI paginas"
+          git config user.email "urgiservicos@gmail.com"
+          git add -A
+          git diff --cached --quiet && echo "nada novo" && exit 0
+          git commit -qm "Paginas do dia"
+          git pull -q --rebase
+          git push -q
+          gh api -X POST repos/${{ github.repository }}/pages/builds
+          sleep 150
+          python3 gerador/avisa.py || true
