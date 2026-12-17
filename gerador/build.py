@@ -88,7 +88,8 @@ def km(a,b): return math.hypot((a[0]-b[0])*110.6,(a[1]-b[1])*101.9)
 G0=GEO['guarulhos']
 PT=[dict(x,g=GEO[x['s']]) for x in LUG]+[dict(n=cn,p='em',s=c,g=GEO[c],f='b',t='',ref='',z='') for c,cn in C.items()]
 for x in PT: x['viz']=sorted((y for y in PT if y['s']!=x['s'] and not(x['s']=='sao-paulo' and y['f']!='c') and y['s']!='sao-paulo'),key=lambda y:km(x['g'],y['g']))[:9]
-FILA=[(x,s) for x in sorted(PT[:len(LUG)],key=lambda x:(x['f']!='g',km(x['g'],G0))) for s in ('borracheiro','chaveiro','guincho','cacamba','desentupidora','dedetizacao')]
+PRI=["centro-guarulhos", "macedo-guarulhos", "maia-guarulhos", "paraventi-guarulhos", "porto-da-igreja-guarulhos", "vila-augusta-guarulhos", "gopouva-guarulhos", "cumbica-guarulhos", "pimentas-guarulhos", "bonsucesso-guarulhos", "taboao-guarulhos", "sao-joao-guarulhos", "vila-galvao-guarulhos", "presidente-dutra-guarulhos", "cabucu-guarulhos", "picanco-guarulhos", "cecap-guarulhos", "cocaia-guarulhos"]  # ordem fixa: nunca tirar quem ja saiu
+FILA=[(x,s) for x in sorted(PT[:len(LUG)],key=lambda x:(PRI.index(x['s']) if x['s'] in PRI else 999,x['f']!='g',km(x['g'],G0))) for s in ('borracheiro','chaveiro','guincho','cacamba','desentupidora','dedetizacao')]
 def agenda():
     d0=datetime.date.fromisoformat(RIT[0][0]); hj=datetime.date.fromisoformat(HOJE); n=0; r=[]; d=d0
     while d<=hj and n<len(FILA):
