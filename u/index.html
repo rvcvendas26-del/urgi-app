@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>URGI Serviços</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0B1433">
+<meta property="og:title" content="URGI Serviços">
+<meta property="og:description" content="Toque para abrir com segurança.">
+<meta property="og:image" content="https://app.urgi.com.br/icon-192.png">
+<link rel="icon" href="../icon-192.png">
+<style>body{font-family:system-ui,sans-serif;background:#f4f6fb;color:#0B1433;margin:0;min-height:100vh;display:grid;place-items:center;text-align:center;padding:24px;box-sizing:border-box}b{font-size:30px;font-weight:900}b i{color:#FF6A1F;font-style:normal}p{font-size:16px;line-height:1.5;color:#5f6880}a{display:inline-block;background:#1A3FE0;color:#fff;font-weight:800;text-decoration:none;border-radius:99px;padding:16px 26px}</style>
+</head>
+<body><main><b>URGI<i>.</i></b><p id="m" role="status">Abrindo...</p><div id="x"></div></main>
+<script>
+const U='../',q=location.search.slice(1).split('&')[0].toLowerCase(),m=document.querySelector('#m'),x=document.querySelector('#x');
+async function abre(){m.textContent='Abrindo...';x.innerHTML='';
+ if(!q)return location.replace(U);if(q==='c')return location.replace(U+'central/');if(q==='e')return location.replace(U+'?entrar=1');if(q==='mei')return location.replace(U+'?entrar=1&mei=1');
+ let r;try{const K='sb_publishable_OTJxKksTbHj8Rlrl0WIWaw_me2BC6wE',f=await fetch('https://fwpqsegxjxmulfvizliq.supabase.co/rest/v1/rpc/urgi_abrir',{method:'POST',headers:{apikey:K,Authorization:'Bearer '+K,'Content-Type':'application/json'},body:JSON.stringify({p_codigo:q})});if(!f.ok)throw 0;r=await f.json()}catch(e){m.textContent='Sem conexão. Confira a internet e tente de novo.';x.innerHTML='<a href="#">Tentar de novo</a>';x.firstChild.onclick=e=>{e.preventDefault();abre()};return}
+ if(!r){m.textContent='Link não encontrado. Confira se abriu o link completo que a URGI mandou.';x.innerHTML='<a href="https://wa.me/5511918313755?text='+encodeURIComponent('Olá! Meu link da URGI não abriu.')+'">Falar com a URGI</a>';return}
+ location.replace(r.pagar&&/^https:\/\/checkout\.infinitepay\.(io|com\.br)\//.test(r.pagar)?r.pagar:U+(r.d==='ordem'?'ordem':'cliente')+'/?t='+r.t)}
+abre();
+</script>
+</body>
+</html>

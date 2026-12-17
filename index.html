@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>URGI Parceiro</title>
+<meta name="theme-color" content="#1A3FE0">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="URGI Parceiro">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root{--ac:#1A3FE0;--ac2:#7C93FF;--sig:#FF6A1F;--ink:#0B1433;--bg:#f4f6fb;--mut:#5f6880;--line:rgba(11,20,51,.12);--ok:#16a34a}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:Archivo,system-ui,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;padding-bottom:env(safe-area-inset-bottom)}
+header{background:var(--ink);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 18px 14px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50}
+.logo{font-weight:900;font-stretch:120%;font-size:22px;letter-spacing:.02em}.logo i{color:var(--sig);font-style:normal}.logo small{font-size:10px;letter-spacing:.28em;color:#b9c4ee;margin-left:6px;font-weight:700}
+main{max-width:560px;margin:0 auto;padding:18px 16px 90px}
+h1{font-size:26px;font-weight:900;font-stretch:108%;line-height:1.1}
+h2{font-size:18px;font-weight:850;margin-bottom:10px}
+p.sub{color:var(--mut);margin:8px 0 18px;font-size:15px;line-height:1.45}
+.card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:18px;margin-bottom:14px}
+label{display:block;font-weight:700;font-size:14px;margin:12px 0 6px}
+input,select,textarea{width:100%;font:inherit;font-size:16px;padding:13px 14px;border:1.5px solid var(--line);border-radius:14px;background:#fff;color:var(--ink)}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--ac)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:0;border-radius:99px;padding:16px;font:inherit;font-weight:850;font-size:16px;line-height:1.2;text-align:center;text-decoration:none;background:var(--ac);color:#fff;cursor:pointer;min-height:54px}
+.btn.sec{background:#fff;color:var(--ink);border:1.5px solid var(--ink)}
+.btn.ok{background:#15803d}.btn.org{background:var(--sig);color:var(--ink)}.btn:active{transform:scale(.985)}.btn:focus-visible,summary:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--ac2);outline-offset:2px}
+.btn:disabled{opacity:.5}
+.steps{display:flex;gap:6px;margin:14px 0 18px}.steps i{flex:1;height:6px;border-radius:9px;background:#dbe1f2}.steps i.on{background:var(--ac)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips label{margin:0;display:inline-flex;align-items:center;gap:8px;padding:11px 14px;border:1.5px solid var(--line);border-radius:99px;background:#fff;font-size:14px;cursor:pointer}
+.chips input{display:none}.chips label.on{background:var(--ac);border-color:var(--ac);color:#fff}
+.seg{display:flex;gap:6px}.seg label{flex:1;margin:0;text-align:center;padding:12px 6px;border:1.5px solid var(--line);border-radius:14px;font-size:14px;cursor:pointer}.seg input{display:none}.seg label.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+#mini{height:220px;border-radius:16px;margin-top:10px;border:1px solid var(--line);z-index:0}
+.ph{display:flex;align-items:center;gap:12px;padding:12px;border:1.5px dashed var(--ac2);border-radius:16px;margin-top:8px;cursor:pointer;background:#f7f8ff}
+.ph img{width:64px;height:64px;object-fit:cover;border-radius:12px;background:#e8ecf7}
+.ph b{display:block;font-size:15px}.ph span{font-size:13px;color:var(--mut)}
+.thumbs{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}.thumbs img{width:72px;height:72px;object-fit:cover;border-radius:12px}
+.termo{max-height:230px;overflow:auto;background:#f7f8fc;border-radius:14px;padding:14px;font-size:13px;line-height:1.5;color:#33405f;border:1px solid var(--line)}
+.termo h3{font-size:14px;margin:8px 0 4px}
+.chk{display:flex;gap:10px;align-items:flex-start;margin-top:12px;font-weight:600;font-size:14px}.chk input{width:24px;height:24px;flex:none;margin-top:1px;padding:0;border-radius:6px;accent-color:var(--ac)}
+.err{background:#fff1f0;color:#b42318;border-radius:12px;padding:10px 12px;font-size:14px;margin-top:10px;display:none}
+.st{display:flex;align-items:center;gap:12px}.st .dot{width:14px;height:14px;border-radius:50%}
+.badge{display:inline-block;padding:6px 12px;border-radius:99px;font-size:12px;font-weight:800;letter-spacing:.05em;text-transform:uppercase}
+.tog{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.sw{position:relative;width:64px;height:36px;border-radius:99px;background:#cfd6ea;border:0;flex:none;transition:.2s}.sw:after{content:"";position:absolute;top:4px;left:4px;width:28px;height:28px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+.sw.on{background:var(--ok)}.sw.on:after{left:32px}
+.ch{border-left:5px solid var(--sig)}.ch.meu{border-left-color:var(--ok)}
+.ch .top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}.ch b.sv{font-size:17px}.ch .val{font-weight:900;font-size:20px;color:var(--ok);white-space:nowrap}
+.ch .meta{color:var(--mut);font-size:14px;margin:6px 0 12px;line-height:1.45}
+.empty{text-align:center;color:var(--mut);padding:26px 10px;font-size:14px}
+.hint{font-size:13px;color:var(--mut);margin-top:6px}
+.inst{background:linear-gradient(135deg,#1A3FE0,#0B1433);color:#fff;border-radius:20px;padding:16px;margin-bottom:14px;font-size:14px;line-height:1.45}.inst b{color:#FFB38A}
+.hide{display:none!important}
+.abas{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:#e6eaf6;border-radius:16px;padding:4px;margin-bottom:16px}.abas button{border:0;background:none;font:inherit;font-weight:800;font-size:15px;color:var(--mut);min-height:46px;border-radius:13px;cursor:pointer}.abas .on{background:#fff;color:var(--ink);box-shadow:0 2px 8px -3px rgba(11,20,51,.3)}
+.lk{border:0;background:none;font:inherit;font-weight:700;font-size:15px;color:var(--ac);min-height:46px;padding:0 6px;cursor:pointer;text-decoration:underline}
+.sen{position:relative}.sen input{padding-right:92px}.sen button{position:absolute;right:4px;top:4px;bottom:4px;border:0;background:none;font:inherit;font-weight:700;font-size:14px;color:var(--ac);padding:0 12px;cursor:pointer}
+.mes{display:flex;align-items:center;justify-content:space-between}.mes button{width:46px;height:46px;border:0;border-radius:14px;background:#eef1f8;font-size:22px;font-weight:800;color:var(--ink);cursor:pointer}.mes button:disabled{opacity:.35}.mes b{font-size:16px}.mes b:first-letter{text-transform:uppercase}.mes b{display:block}
+.gv{font-size:36px;font-weight:900;font-stretch:108%;margin:14px 0 2px}.lin{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid var(--line);font-size:15px}.lin b{white-space:nowrap}
+.pn{position:relative;overflow:hidden;background:var(--ink);color:#fff;margin:-18px -16px 18px;padding:16px 18px 20px;border-radius:0 0 28px 28px}
+.pn .rad{position:absolute;right:-58px;top:-66px;width:236px;height:236px;pointer-events:none}.rad circle{fill:none;stroke:#33427e;stroke-width:1.5}.rad .pt{fill:#5d6fb5;stroke:none}.pn.on .rad circle{stroke:#1f7a4a}.pn.on .rad .pt{fill:#4ade80}.pn.on .rad .ond{stroke:#4ade80;stroke-width:2;transform-origin:150px 150px;animation:onda 3s ease-out infinite}@keyframes onda{from{transform:scale(.12);opacity:1}to{transform:scale(1);opacity:0}}
+.pn h1{position:relative;font-size:27px;max-width:78%}.pn .loc{position:relative;font-size:15px;line-height:1.45;color:#c6d0f2;margin-top:6px;max-width:74%}
+.lig{position:relative;display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;margin-top:22px;padding:12px 12px 12px 18px;border:0;border-radius:20px;background:#1a2550;color:#fff;font:inherit;text-align:left;cursor:pointer;min-height:68px}.pn.on .lig{background:#14532d}.lig b{display:block;font-size:18px;font-weight:850}.lig span span{display:block;font-size:14px;color:#c6d0f2;margin-top:2px}.pn.on .lig span span{color:#bbf7d0}
+.num{position:relative;display:grid;grid-template-columns:1fr 1fr;margin-top:18px}.num button{border:0;background:none;color:#fff;font:inherit;text-align:left;padding:4px 0;min-height:48px;cursor:pointer}.num button+button{border-left:1px solid #33427e;padding-left:18px}.num span{display:block;font-size:14px;color:#b9c4ee}.num b{display:block;font-size:22px;font-weight:850;margin-top:2px;font-variant-numeric:tabular-nums}
+.tt{font-size:20px;font-weight:850;margin:22px 0 12px}
+.tar{background:#fff;border-radius:22px;padding:18px;margin-bottom:14px;box-shadow:0 1px 0 var(--line),0 10px 30px -18px rgba(11,20,51,.35)}.tar.nova{outline:2.5px solid var(--sig)}
+.tar .cab{display:flex;justify-content:space-between;gap:12px;align-items:baseline}.tar .cab b{font-size:21px;font-weight:850;line-height:1.15}.tar .cab span{font-size:15px;font-weight:750;white-space:nowrap}.tar .et{font-size:14px;font-weight:800;color:#b3410a;margin-bottom:6px}.tar .et.v{color:#15803d}.tar p{font-size:15px;line-height:1.45;color:var(--mut);margin-top:6px}.tar .cli{color:var(--ink)}.tar .cli a{color:var(--ac);font-weight:750}
+.gan{display:flex;justify-content:space-between;align-items:center;gap:12px;background:#e7f6ec;color:#0f5f2c;border-radius:14px;padding:12px 14px;margin:14px 0;font-size:14.5px;font-weight:700;line-height:1.3}.gan b{font-size:26px;font-weight:900;font-stretch:108%;white-space:nowrap}
+.vaz{background:#fff;border-radius:22px;padding:26px 20px;text-align:center}.vaz b{display:block;font-size:18px}.vaz p{font-size:15px;line-height:1.45;color:var(--mut);margin-top:6px}
+details.dob{background:#fff;border-radius:20px;margin-bottom:10px}.dob>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:14px;min-height:64px;padding:12px 18px;font-weight:800;font-size:16.5px}.dob summary::-webkit-details-marker{display:none}.dob>summary:after{content:"";width:9px;height:9px;border:solid var(--mut);border-width:0 2.5px 2.5px 0;transform:rotate(45deg) translateY(-3px);margin-left:auto;flex:none;transition:transform .2s}.dob[open]>summary:after{transform:rotate(225deg)}.dob .in summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:12px}.dob .in summary:after{content:"+";font-size:22px;font-weight:700;color:var(--ac);line-height:1}.dob .in details[open] summary:after{content:"−"}.dob .in{padding:0 18px 18px}.dob small{display:block;font-size:14px;font-weight:500;color:var(--mut);margin-top:2px;line-height:1.35}
+.dias{display:flex;gap:5px;flex:none}.dias i{width:14px;height:30px;border-radius:5px;background:#e3e8f4}.dias i.u{background:var(--sig)}
+.lst{background:#fff;border-radius:20px;overflow:hidden;margin-bottom:14px}.lst>button,.lst>a,.lst>div{display:flex;width:100%;align-items:center;justify-content:space-between;gap:14px;min-height:60px;padding:12px 18px;border:0;border-top:1px solid var(--line);background:none;font:inherit;font-weight:750;font-size:16.5px;color:var(--ink);text-align:left;text-decoration:none;cursor:pointer}.lst>:first-child{border-top:0}.lst small{display:block;font-weight:500;font-size:14px;color:var(--mut);margin-top:2px;line-height:1.35}
+.pf{display:flex;gap:14px;align-items:center;margin:4px 0 16px}.pf i{width:60px;height:60px;border-radius:50%;background:var(--ac);color:#fff;display:grid;place-items:center;font-style:normal;font-weight:850;font-size:24px;flex:none}.pf b{font-size:20px;font-weight:850;display:block}.pf span{font-size:15px;color:var(--mut);line-height:1.4}
+.ben ul{list-style:none}.ben li{display:flex;gap:14px;padding:12px 0;font-size:15px;line-height:1.45;color:var(--mut)}.ben li span{font-size:24px;line-height:1.1;flex:none}.ben li b{display:block;color:var(--ink);font-size:16px}
+.slim{display:flex;gap:12px;align-items:center;background:#fff;border-radius:18px;padding:14px 16px;margin-bottom:12px;font-size:15px;line-height:1.4}.slim b{display:block}.slim .btn{width:auto;min-height:46px;padding:10px 18px;flex:none;margin-left:auto}
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:60;background:#fff;border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom))}.nav div{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr)}.nav button{border:0;background:none;font:inherit;font-size:13px;font-weight:700;color:var(--mut);min-height:54px;display:grid;place-items:center;align-content:center;gap:3px;border-radius:14px;cursor:pointer}.nav svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.nav .on{color:var(--ac);font-weight:850}.nav .on svg{stroke-width:2.6}
+.home main{padding-bottom:calc(110px + env(safe-area-inset-bottom))}.home header{position:relative}
+.mesv{text-align:center;padding:6px 0 18px}.mesv b{display:block;font-size:44px;font-weight:900;font-stretch:108%;line-height:1.1;font-variant-numeric:tabular-nums}.mesv span{font-size:15px;color:var(--mut)}
+.duo2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:8px}.duo2 div{background:#fff;border-radius:18px;padding:14px 16px}.duo2 span{font-size:14px;color:var(--mut)}.duo2 b{display:block;font-size:20px;font-weight:850;margin-top:2px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}</style>
+</head>
+<body>
+<header><div class="logo">URGI<i>.</i><small>PARCEIRO</small></div><div id="hdrSt" style="font-size:12px;color:#b9c4ee"></div></header>
+<main id="app"></main>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const SB='https://fwpqsegxjxmulfvizliq.supabase.co';
+const KEY='sb_publishable_OTJxKksTbHj8Rlrl0WIWaw_me2BC6wE';
+const WA='5511918313755'; // número da URGI (só dígitos, com 55). Vazio = botão escondido
+const SERV=['Desentupidora','Chaveiro 24h','Caça vazamento','Eletricista','Guincho','Higienização','Dedetização','Ar-condicionado',"Caixa d'água",'Marido de aluguel','Carro socorro'];
+const $=s=>document.querySelector(s);const app=$('#app');
+const rpc=async(fn,body)=>{const r=await fetch(SB+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});if(!r.ok)throw new Error(await r.text());return r.json()};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const brl=v=>v==null?'':'R$\u00a0'+Number(v).toLocaleString('pt-BR',{minimumFractionDigits:2});
+const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+// token pelo link (?t=) ou salvo no aparelho
+const qp=new URLSearchParams(location.search);if(qp.get('t')){ls.set('urgi_token',qp.get('t'));history.replaceState(null,'',location.pathname)}
+let TOKEN=ls.get('urgi_token');
+
+/* ================= CADASTRO ================= */
+const F={tipo:'autonomo',servicos:[],raio_km:10,fotos:[]};
+let step=0;
+const VER='20';
+/* texto do cadastro sobrevive a uma recarga da página; fotos não são guardadas */
+const RASC=['nome','cpf','nasc','telefone','email','tipo','cnpj','empresa','servicos','experiencia','cep','num','rua','bairro','cidade','lat','lng','raio_km','pix'];
+const guarda=()=>{try{const o={step:Math.min(step,3)};RASC.forEach(k=>o[k]=F[k]);sessionStorage.setItem('urgi_rasc',JSON.stringify(o))}catch(e){}};
+try{const o=JSON.parse(sessionStorage.getItem('urgi_rasc')||'null');if(o){step=o.step||0;RASC.forEach(k=>{if(o[k]!=null)F[k]=o[k]})}}catch(e){}
+/* saiu versão nova enquanto a página estava aberta: recarrega antes das fotos */
+async function atual(){try{const t=await(await fetch('./index.html?v='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const VER='(\d+)'/);if(m&&m[1]!==VER&&sessionStorage.getItem('urgi_rec')!==m[1]){guarda();sessionStorage.setItem('urgi_rec',m[1]);location.reload();return false}}catch(e){}return true}
+function onlyD(s){return (s||'').replace(/\D/g,'')}
+function cpfOk(c){c=onlyD(c);if(c.length!==11||/^(\d)\1+$/.test(c))return false;let s=0;for(let i=0;i<9;i++)s+=c[i]*(10-i);let d=(s*10)%11%10;if(d!=c[9])return false;s=0;for(let i=0;i<10;i++)s+=c[i]*(11-i);d=(s*10)%11%10;return d==c[10]}
+function mask(el,fn){el.addEventListener('input',()=>{el.value=fn(onlyD(el.value))})}
+const mCPF=d=>d.slice(0,11).replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d{1,2})$/,'$1-$2');
+const mTel=d=>d.slice(0,11).replace(/^(\d{2})(\d)/,'($1) $2').replace(/(\d{5})(\d{1,4})$/,'$1-$2');
+const mCNPJ=d=>d.slice(0,14).replace(/^(\d{2})(\d)/,'$1.$2').replace(/^(\d{2})\.(\d{3})(\d)/,'$1.$2.$3').replace(/\.(\d{3})(\d)/,'.$1/$2').replace(/(\d{4})(\d)/,'$1-$2');
+const mCEP=d=>d.slice(0,8).replace(/(\d{5})(\d)/,'$1-$2');
+
+function bar(){return `<div class="steps">${[0,1,2,3,4].map(i=>`<i class="${i<=step?'on':''}"></i>`).join('')}</div>`}
+function err(m){const e=$('#err');if(e){e.textContent=m;e.style.display=m?'block':'none'}}
+function nav(back){return `<div id="err" class="err"></div><div style="display:grid;grid-template-columns:${back?'1fr 2fr':'1fr'};gap:10px;margin-top:16px">${back?'<button class="btn sec" id="bk">Voltar</button>':''}<button class="btn" id="nx">${step===4?'Enviar cadastro':'Continuar'}</button></div>`}
+
+const campoSenha=(id,t,ac)=>`<label for="${id}">${t}</label><div class="sen"><input id="${id}" type="password" autocomplete="${ac}" maxlength="60"><button type="button" data-ver="${id}">Mostrar</button></div>`;
+function verSenha(){document.querySelectorAll('[data-ver]').forEach(b=>b.onclick=()=>{const i=$('#'+b.dataset.ver),m=i.type==='password';i.type=m?'text':'password';b.textContent=m?'Esconder':'Mostrar'})}
+const entrou=r=>{TOKEN=r.token;ls.set('urgi_token',TOKEN);aba='servicos';render();scrollTo(0,0)};
+async function tenta(b,f){const t=b.textContent;b.disabled=true;b.textContent='Um momento...';err('');let r;try{r=await f()}catch(e){r={erro:'Sem conexão. Tente de novo.'}}if(!r.ok&&document.body.contains(b)){b.disabled=false;b.textContent=t}if(!r.ok)err(r.erro||'Não deu certo. Tente de novo.');return r}
+function entrar(cpf){
+  app.innerHTML=`<h1>Entrar</h1><p class="sub">Use o CPF do cadastro e a senha que você criou.</p>
+  <form class="card" id="fE"><label for="eCpf">CPF</label><input id="eCpf" inputmode="numeric" autocomplete="username" value="${esc(cpf||'')}">${campoSenha('eSen','Senha','current-password')}
+  <div id="err" class="err" role="alert"></div><button class="btn" id="nx" style="margin-top:16px">Entrar</button><button type="button" class="lk" id="esq" style="width:100%;margin-top:6px">Esqueci a senha ou tenho um código</button></form>
+  <button class="btn sec" id="bk">Quero me cadastrar</button>`;
+  mask($('#eCpf'),mCPF);verSenha();$('#bk').onclick=()=>render();$('#esq').onclick=()=>esqueci($('#eCpf').value);
+  $('#fE').onsubmit=async e=>{e.preventDefault();if(!cpfOk($('#eCpf').value))return err('CPF inválido. Confira os números.');if(!$('#eSen').value)return err('Digite a senha.');const r=await tenta($('#nx'),()=>rpc('urgi_entrar',{p_cpf:$('#eCpf').value,p_senha:$('#eSen').value}));if(r.ok)entrou(r)}}
+function esqueci(cpf){
+  app.innerHTML=`<h1>Criar senha nova</h1><p class="sub">Peça um código de 6 números e digite aqui. Depois você escolhe a senha nova.</p>
+  <div class="card"><label for="eCpf">CPF</label><input id="eCpf" inputmode="numeric" value="${esc(cpf||'')}"><button class="btn sec" id="ped" style="margin-top:12px">Pedir código</button><p class="hint" id="pedR" role="status"></p>
+  <label for="eCod">Código</label><input id="eCod" inputmode="numeric" maxlength="6" autocomplete="one-time-code"><div id="err" class="err" role="alert"></div><button class="btn" id="nx" style="margin-top:16px">Continuar</button></div><button class="btn sec" id="bk">Voltar</button>`;
+  mask($('#eCpf'),mCPF);$('#bk').onclick=()=>entrar($('#eCpf').value);
+  $('#ped').onclick=async()=>{if(!cpfOk($('#eCpf').value))return err('CPF inválido. Confira os números.');const r=await tenta($('#ped'),()=>rpc('urgi_esqueci',{p_cpf:$('#eCpf').value}));if(!r.ok)return;$('#ped').textContent='Pedido feito';$('#pedR').textContent=r.automatico?'Se esse CPF tiver cadastro, o código chega no WhatsApp do cadastro em instantes.':'Se esse CPF tiver cadastro, a central manda o código no WhatsApp do cadastro.'};
+  $('#nx').onclick=async()=>{if(!cpfOk($('#eCpf').value))return err('CPF inválido. Confira os números.');if(onlyD($('#eCod').value).length!==6)return err('O código tem 6 números.');const r=await tenta($('#nx'),()=>rpc('urgi_codigo_entrar',{p_cpf:$('#eCpf').value,p_codigo:$('#eCod').value}));if(r.ok)entrou(r)}}
+function novaSenha(tit,txt,atual,depois){
+  app.innerHTML=`<h1>${tit}</h1><p class="sub">${txt}</p><form class="card" id="fS"><input class="hide" autocomplete="username" value="">${atual?campoSenha('sA','Senha atual','current-password'):''}${campoSenha('sN','Senha nova','new-password')}<p class="hint">Pelo menos 6 letras ou números.</p>${campoSenha('sR','Repita a senha nova','new-password')}<div id="err" class="err" role="alert"></div><button class="btn" id="nx" style="margin-top:16px">Salvar senha</button></form>${atual?'<button class="btn sec" id="bk">Voltar</button>':''}`;
+  verSenha();if($('#bk'))$('#bk').onclick=home;
+  $('#fS').onsubmit=async e=>{e.preventDefault();if($('#sN').value.length<6)return err('A senha precisa ter pelo menos 6 letras ou números.');if($('#sN').value!==$('#sR').value)return err('As duas senhas não são iguais.');const r=await tenta($('#nx'),()=>rpc('urgi_senha_definir',{p_token:TOKEN,p_senha:$('#sN').value,p_atual:atual?$('#sA').value:null}));if(r.ok){TOKEN=r.token;ls.set('urgi_token',TOKEN);await home();alertBox('Senha salva.',1)}}}
+function render(){
+  if(TOKEN)return home();
+  guarda();
+  if(step===0){app.innerHTML=`<h1>Seja parceiro<br>da URGI</h1><p class="sub">Cadastro grátis. Depois da análise você passa a receber tarefas perto de onde atende. Você escolhe quais aceitar.</p>${benef('ben0',false)}${bar()}
+  <div class="card"><h2>1. Seus dados</h2>
+  <label>Nome completo</label><input id="nome" autocomplete="name" value="${esc(F.nome)}">
+  <div class="row"><div><label>CPF</label><input id="cpf" inputmode="numeric" value="${esc(F.cpf)}"></div><div><label>Nascimento</label><input id="nasc" type="date" value="${esc(F.nasc)}"></div></div>
+  <label>WhatsApp</label><input id="tel" inputmode="tel" value="${esc(F.telefone)}" placeholder="(11) 90000-0000">
+  <label>E-mail (opcional)</label><input id="email" type="email" value="${esc(F.email)}">
+  <label>Você atende como</label><div class="seg" id="tipo">${[['autonomo','Autônomo'],['mei','MEI'],['empresa','Empresa']].map(([v,t])=>`<label class="${F.tipo===v?'on':''}"><input type="radio" name="tp" value="${v}">${t}</label>`).join('')}</div>
+  <p class="hint" id="autoT">Só com o CPF, você pode trabalhar até 2 dias por semana. Com o MEI, que é grátis para abrir em gov.br/mei, trabalha quando quiser.</p><div id="cnpjBox" class="${F.tipo==='autonomo'?'hide':''}"><label>CNPJ</label><input id="cnpj" inputmode="numeric" value="${esc(F.cnpj)}"><label>Nome da empresa</label><input id="empresa" value="${esc(F.empresa)}"></div>
+  ${nav(false)}</div><button class="btn sec" id="jaTenho">Já tenho cadastro</button>`;
+  $('#autoT').classList.toggle('hide',F.tipo!=='autonomo');$('#jaTenho').onclick=()=>entrar();
+  mask($('#cpf'),mCPF);mask($('#tel'),mTel);mask($('#cnpj'),mCNPJ);
+  $('#tipo').querySelectorAll('label').forEach(l=>l.onclick=()=>{F.tipo=l.querySelector('input').value;$('#tipo').querySelectorAll('label').forEach(x=>x.classList.toggle('on',x===l));$('#cnpjBox').classList.toggle('hide',F.tipo==='autonomo');$('#autoT').classList.toggle('hide',F.tipo!=='autonomo')});
+  $('#nx').onclick=async()=>{F.nome=$('#nome').value.trim();F.cpf=$('#cpf').value;F.nasc=$('#nasc').value;F.telefone=$('#tel').value;F.email=$('#email').value.trim();F.cnpj=$('#cnpj').value;F.empresa=$('#empresa').value.trim();
+    if(F.nome.split(' ').length<2)return err('Coloque seu nome completo.');if(!cpfOk(F.cpf))return err('CPF inválido. Confira os números.');if(!F.nasc)return err('Informe a data de nascimento.');if(onlyD(F.telefone).length<10)return err('WhatsApp inválido.');
+    if(F.tipo!=='autonomo'){const c=onlyD(F.cnpj);if(c.length!==14)return err('CNPJ inválido.');
+      $('#nx').disabled=true;$('#nx').textContent='Consultando CNPJ...';
+      try{const r=await fetch('https://brasilapi.com.br/api/cnpj/v1/'+c);if(r.ok){const j=await r.json();if(j.descricao_situacao_cadastral&&j.descricao_situacao_cadastral!=='ATIVA'){$('#nx').disabled=false;$('#nx').textContent='Continuar';return err('Esse CNPJ não está ativo na Receita ('+j.descricao_situacao_cadastral+').')}if(!F.empresa)F.empresa=j.nome_fantasia||j.razao_social}}catch(e){}}
+    step=1;render()}}
+  if(step===1){app.innerHTML=`<h1>O que você faz?</h1><p class="sub">Marque tudo o que você atende. Só vai receber tarefas dessas áreas.</p>${bar()}
+  <div class="card"><h2>2. Suas áreas</h2><div class="chips" id="sv">${SERV.map(s=>`<label class="${F.servicos.includes(s)?'on':''}"><input type="checkbox" value="${esc(s)}">${esc(s)}</label>`).join('')}</div>
+  <label>Sua experiência (opcional)</label><textarea id="exp" rows="3" placeholder="Ex.: 8 anos com desentupimento, tenho máquina rotativa">${esc(F.experiencia)}</textarea>
+  ${nav(true)}</div>`;
+  $('#sv').querySelectorAll('label').forEach(l=>l.onclick=e=>{e.preventDefault();const v=l.querySelector('input').value;const i=F.servicos.indexOf(v);i<0?F.servicos.push(v):F.servicos.splice(i,1);l.classList.toggle('on')});
+  $('#bk').onclick=()=>{step=0;render()};$('#nx').onclick=()=>{F.experiencia=$('#exp').value;if(!F.servicos.length)return err('Marque pelo menos uma área.');step=2;render()}}
+  if(step===2){app.innerHTML=`<h1>Onde você atende?</h1><p class="sub">Usamos seu endereço base para mandar tarefas perto de você.</p>${bar()}
+  <div class="card"><h2>3. Área de atendimento</h2>
+  <div class="row"><div><label>CEP</label><input id="cep" inputmode="numeric" value="${esc(F.cep)}"></div><div><label>Número</label><input id="num" inputmode="numeric" value="${esc(F.num)}"></div></div>
+  <label>Endereço</label><input id="end" value="${esc(F.rua)}">
+  <div class="row"><div><label>Bairro</label><input id="bai" value="${esc(F.bairro)}"></div><div><label>Cidade</label><input id="cid" value="${esc(F.cidade)}"></div></div>
+  <button class="btn sec" id="gps" style="margin-top:12px">📍 Usar minha localização</button>
+  <div id="mini"></div><div class="hint" id="geoTxt">${F.lat?'Localização marcada no mapa.':'Preencha o CEP ou use sua localização.'}</div>
+  <label>Atendo até <b id="rv">${F.raio_km} km</b> de distância</label><input id="raio" type="range" min="3" max="40" step="1" value="${F.raio_km}" style="padding:0">
+  ${nav(true)}</div>`;
+  mask($('#cep'),mCEP);
+  let map=L.map('mini',{zoomControl:false,attributionControl:false}).setView(F.lat?[F.lat,F.lng]:[-23.455,-46.50],F.lat?12:10);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);let mk=null,ci=null;
+  const draw=()=>{if(!F.lat)return;mk&&map.removeLayer(mk);ci&&map.removeLayer(ci);mk=L.circleMarker([F.lat,F.lng],{radius:8,color:'#fff',weight:3,fillColor:'#1A3FE0',fillOpacity:1}).addTo(map);ci=L.circle([F.lat,F.lng],{radius:F.raio_km*1000,color:'#1A3FE0',weight:1.5,fillOpacity:.1}).addTo(map);map.fitBounds(ci.getBounds(),{padding:[10,10]})};
+  setTimeout(()=>{map.invalidateSize();draw()},200);
+  $('#raio').oninput=e=>{F.raio_km=+e.target.value;$('#rv').textContent=F.raio_km+' km';draw()};
+  const geocode=async()=>{const q=[$('#end').value,$('#num').value,$('#bai').value,$('#cid').value,'SP','Brasil'].filter(Boolean).join(', ');
+    try{const r=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=br&q='+encodeURIComponent(q));const j=await r.json();
+      if(!j[0]){const r2=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=br&q='+encodeURIComponent([$('#bai').value,$('#cid').value,'SP'].join(', ')));const j2=await r2.json();if(j2[0])j.push(j2[0])}
+      if(j[0]){F.lat=+j[0].lat;F.lng=+j[0].lon;$('#geoTxt').textContent='Localização marcada no mapa.';draw()}}catch(e){}};
+  $('#cep').addEventListener('input',async e=>{const c=onlyD(e.target.value);if(c.length!==8)return;try{const r=await fetch('https://viacep.com.br/ws/'+c+'/json/');const j=await r.json();if(!j.erro){$('#end').value=j.logradouro||'';$('#bai').value=j.bairro||'';$('#cid').value=j.localidade||'';geocode()}}catch(x){}});
+  $('#num').addEventListener('change',geocode);
+  $('#gps').onclick=()=>{if(!navigator.geolocation)return err('Seu celular não liberou a localização.');$('#gps').textContent='Buscando...';navigator.geolocation.getCurrentPosition(p=>{F.lat=p.coords.latitude;F.lng=p.coords.longitude;$('#gps').textContent='📍 Localização marcada';$('#geoTxt').textContent='Localização marcada no mapa.';draw()},()=>{$('#gps').textContent='📍 Usar minha localização';err('Não conseguimos sua localização. Preencha o CEP.')},{enableHighAccuracy:true,timeout:15000})};
+  const save=()=>{F.cep=$('#cep').value;F.num=$('#num').value;F.rua=$('#end').value;F.bairro=$('#bai').value;F.cidade=$('#cid').value};
+  $('#bk').onclick=()=>{save();step=1;render()};
+  $('#nx').onclick=async()=>{save();if(!F.cidade||!F.bairro)return err('Preencha bairro e cidade.');if(!F.rua||!F.num)return err('Preencha a rua e o número.');if(!F.lat)return err('Marque sua localização (CEP ou botão de localização).');step=3;if(await atual())render()}}
+  if(step===3){app.innerHTML=`<h1>Fotos para<br>homologação</h1><p class="sub">Isso protege você e o cliente: o cliente vê sua foto antes da visita.</p>${bar()}
+  <div class="card"><h2>4. Fotos</h2>
+  <div class="ph" id="pSel"><img id="iSel" src="${F.selfie||''}" alt=""><div><b>Selfie</b><span>Rosto visível, sem óculos escuros</span></div></div>
+  <div class="ph" id="pDoc"><img id="iDoc" src="${F.documento||''}" alt=""><div><b>Documento com foto</b><span>RG ou CNH, frente</span></div></div>
+  <div class="ph" id="pVer"><img id="iVer" src="${F.verso||''}" alt=""><div><b>Verso do documento</b><span>O outro lado do mesmo documento</span></div></div>
+  <div class="ph" id="pCom"><img id="iCom" src="${F.comprovante||''}" alt=""><div><b>Comprovante de endereço</b><span>Conta de luz, água ou internet. Pode estar no nome de outra pessoa da casa</span></div></div>
+  ${F.servicos.includes('Dedetização')?`<div class="ph" id="pLic"><img id="iLic" src="${F.licenca||''}" alt=""><div><b>Licença sanitária</b><span>Da empresa de dedetização. A lei exige. Se não tiver agora, pode mandar depois</span></div></div>`:''}
+  <div class="ph" id="pFt"><img src="" alt="" style="visibility:hidden"><div><b>Fotos de trabalhos (até 3)</b><span>Opcional, ajuda na aprovação</span></div></div>
+  <div class="thumbs" id="th">${F.fotos.map(f=>`<img src="${f}">`).join('')}</div>
+  <input type="file" id="fSel" accept="image/*" capture="user" class="hide"><input type="file" id="fDoc" accept="image/*" class="hide"> <input type="file" id="fVer" accept="image/*" class="hide"><input type="file" id="fCom" accept="image/*" class="hide"><input type="file" id="fLic" accept="image/*" class="hide"><input type="file" id="fFt" accept="image/*" multiple class="hide">
+  ${nav(true)}</div>`;
+  const pick=(btn,inp,cb)=>{$(btn).onclick=()=>$(inp).click();$(inp).onchange=async e=>{for(const f of [...e.target.files])cb(await shrink(f))}};
+  pick('#pSel','#fSel',d=>{F.selfie=d;$('#iSel').src=d});pick('#pDoc','#fDoc',d=>{F.documento=d;$('#iDoc').src=d});
+  pick('#pVer','#fVer',d=>{F.verso=d;$('#iVer').src=d});pick('#pCom','#fCom',d=>{F.comprovante=d;$('#iCom').src=d});
+  if($('#pLic'))pick('#pLic','#fLic',d=>{F.licenca=d;$('#iLic').src=d});
+  pick('#pFt','#fFt',d=>{if(F.fotos.length<3){F.fotos.push(d);$('#th').innerHTML=F.fotos.map(f=>`<img src="${f}">`).join('')}});
+  $('#bk').onclick=()=>{step=2;render()};$('#nx').onclick=()=>{if(!F.selfie)return err('Tire a selfie.');if(!F.documento)return err('Envie a foto do documento.');if(!F.verso)return err('Envie o verso do documento.');if(!F.comprovante)return err('Envie o comprovante de endereço.');step=4;render()}}
+  if(step===4){app.innerHTML=`<h1>Último passo</h1><p class="sub">Sua chave Pix, sua senha e o termo de parceria.</p>${bar()}
+  <div class="card"><h2>5. Pix, senha e termo</h2>
+  <label>Chave Pix (no seu nome ou da sua empresa)</label><input id="pix" value="${esc(F.pix)}">
+  ${campoSenha('sen','Crie uma senha para entrar no app','new-password')}<p class="hint">Pelo menos 6 letras ou números. Você entra com o CPF e essa senha.</p>
+  <label>Termo de parceria</label>
+  <div class="termo">
+  <p>A URGI Serviços é operada por <b>RVC VENDAS LTDA</b>, CNPJ 66.927.529/0001-63 ("URGI").</p>
+  <h3>1. Quem é o parceiro</h3>Profissional ou empresa que presta serviços por conta própria, com as próprias ferramentas, e assume os custos e os riscos da sua atividade. Não existe vínculo de emprego, sociedade nem representação entre o parceiro e a URGI.
+  <h3>2. Liberdade</h3>O parceiro escolhe se aceita, recusa ou propõe outro valor, quando fica disponível, onde atende e como faz o serviço. Não há horário, escala, meta, exclusividade nem punição por recusar. Pode ter ajudantes, por sua conta e responsabilidade, e atender por outros meios, inclusive concorrentes. Qualquer lado pode encerrar a parceria quando quiser, e o que já foi feito é pago.
+  <h3>3. Habilitação</h3>O parceiro declara que sabe fazer os serviços que marcou e que tem as licenças, os registros e os cursos exigidos por lei. Com MEI ou empresa com CNPJ ativo, pode atender sem limite de dias. Só com o CPF, pode atender em até 2 dias por semana. Dedetização só é aceita de empresa com licença sanitária e responsável técnico. Se uma licença vencer, o parceiro deixa de aceitar esse serviço.
+  <h3>4. Chamados</h3>A URGI recebe o pedido do cliente, combina o preço e oferece o serviço aos parceiros. No app, cada serviço oferecido é chamado de tarefa e tem uma ordem própria, aceita com CPF e rubrica, com as condições completas.
+  <h3>5. Pagamento e nota fiscal</h3>O cliente paga à URGI. O parceiro recebe o valor em reais mostrado em cada tarefa antes de aceitar. Ele é calculado sobre o preço do serviço: 60% com MEI ou empresa conferidos no cadastro e 50% só com o CPF, salvo outro valor combinado quando houver material ou preço especial. O restante fica com a URGI e cobre divulgação, atendimento, suporte, garantia, impostos e operação. O repasse é pago no Pix informado, em até 24 horas depois do serviço concluído com fotos, pago pelo cliente e com a nota fiscal do parceiro enviada para a RVC VENDAS LTDA. Quem atende só com o CPF não envia nota: a URGI recolhe o INSS no nome do parceiro, sem tirar do valor combinado, e entrega o recibo. Cada lado paga os próprios impostos. Quando a lei mandar a URGI descontar ou recolher algum valor, o desconto aparece para o parceiro.
+  <h3>6. Clientes da URGI</h3>Não há exclusividade: o parceiro pode ter os próprios clientes e atender por outras empresas e aplicativos, sem pedir autorização. O único compromisso é com o cliente que ele conheceu por um chamado da URGI: por 12 meses, novos serviços do mesmo tipo para esse cliente passam pela URGI. Isso não vale para quem já era cliente do parceiro antes do chamado. Se o parceiro fechar por fora, paga à URGI uma multa igual ao valor desse serviço, e a parceria pode ser encerrada.
+  <h3>7. Garantia</h3>O serviço tem garantia de 90 dias para o cliente, sem reduzir os prazos do Código de Defesa do Consumidor. Se o mesmo problema voltar por causa do serviço, o parceiro que fez volta para corrigir sem custo.
+  <h3>8. Danos</h3>O parceiro responde pelos danos que causar por erro, descuido ou serviço mal feito. Antes de qualquer cobrança, a URGI ouve a versão dele. Se a URGI pagar o conserto de um dano causado pelo parceiro, ela guarda o recibo e cobra dele o valor comprovado.
+  <h3>9. Segurança e respeito</h3>O parceiro usa os equipamentos de proteção do seu ofício, não atende sob efeito de álcool ou drogas, só entra na casa com um adulto responsável e trata o cliente sem ofensa, assédio ou discriminação. Reclamações graves podem encerrar a parceria, depois de ouvida a versão dele.
+  <h3>10. Dados do cliente</h3>Nome, endereço e telefone servem só para o atendimento. É proibido guardar para outro uso, divulgar ou repassar.
+  <h3>11. Dados do parceiro (LGPD)</h3>Seus dados, documentos e fotos são usados para conferir a identidade, dar segurança ao cliente (nome e foto mostrados antes da visita), pagar, cumprir a lei e defender direitos. Só a central vê os documentos. Você pode pedir acesso, correção ou exclusão pelo WhatsApp da URGI. Ordens de serviço, pagamentos e reclamações ficam guardados pelo tempo necessário para cumprir a lei e defender direitos.
+  <h3>12. Registro</h3>Os dois lados reconhecem como válido o aceite eletrônico feito com CPF, senha, rubrica, fotos, data, hora e endereço de internet. Mudanças neste termo são avisadas no app e valem só para os serviços aceitos depois do aviso.
+  <h3>13. Conflitos</h3>Primeiro tentamos resolver conversando. Se não der, vale o foro de Guarulhos, SP, salvo quando a lei garantir outro.
+  </div>
+  <label class="chk"><input type="checkbox" id="ac">Li e aceito o termo de parceria e confirmo que as informações são verdadeiras.</label>
+  ${nav(true)}</div>`;
+  verSenha();$('#bk').onclick=()=>{F.pix=$('#pix').value;step=3;render()};
+  $('#nx').onclick=async()=>{F.pix=$('#pix').value.trim();if(!F.pix)return err('Informe sua chave Pix.');const SEN=$('#sen').value;if(SEN.length<6)return err('Crie uma senha com pelo menos 6 letras ou números.');if(!$('#ac').checked)return err('Aceite o termo para continuar.');
+    const b=$('#nx');b.disabled=true;b.textContent='Enviando...';err('');
+    try{const r=await rpc('urgi_cadastrar',{p:{nome:F.nome,cpf:F.cpf,nasc:F.nasc,telefone:F.telefone,email:F.email,tipo:F.tipo,cnpj:F.cnpj,empresa:F.empresa,servicos:F.servicos,cep:F.cep,endereco:[F.rua,F.num].filter(Boolean).join(', '),bairro:F.bairro,cidade:F.cidade,lat:F.lat,lng:F.lng,raio_km:F.raio_km,pix:F.pix,experiencia:F.experiencia,selfie:F.selfie,documento:F.documento,verso:F.verso,comprovante:F.comprovante,licenca:F.licenca||null,fotos:F.fotos,senha:SEN,termo:true}});
+      if(!r.ok){if(/verso|comprovante|selfie|Foto/i.test(r.erro||'')){step=3;render();scrollTo(0,0);return err(r.erro+'.')}b.disabled=false;b.textContent='Enviar cadastro';return err(r.erro||'Não foi possível enviar.')}
+      try{sessionStorage.removeItem('urgi_rasc')}catch(e){}
+      TOKEN=r.token;ls.set('urgi_token',TOKEN);render()}catch(e){b.disabled=false;b.textContent='Enviar cadastro';err('Falha de conexão. Tente de novo.')}}}
+}
+function shrink(file){return new Promise(res=>{const img=new Image(),u=URL.createObjectURL(file);img.onerror=()=>{URL.revokeObjectURL(u);err('Não deu para abrir essa foto. Tente outra.')};img.onload=()=>{let M=1280,q=.74,o;do{const s=Math.min(1,M/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);o=c.toDataURL('image/jpeg',q);M*=.8;q-=.05}while(o.length>690000&&M>300);URL.revokeObjectURL(u);res(o)};img.src=u})}
+
+/* ================= ÁREA DO PARCEIRO ================= */
+/* Android/Chrome: guarda o convite de instalação para usar no botão */
+let INST=null;
+function botaoInst(){const b=$('#bInst');if(!b)return;b.classList.toggle('hide',!INST);$('#tInst').classList.toggle('hide',!!INST);b.onclick=async()=>{const e=INST;if(!e)return;INST=null;e.prompt();const r=await e.userChoice.catch(()=>null);if(r&&r.outcome==='accepted'){const c=b.closest('.inst');if(c)c.innerHTML='<b>App instalado.</b> Abra a URGI pelo ícone na tela do celular.'}else botaoInst()}}
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();INST=e;botaoInst()});
+const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const b64=s=>Uint8Array.from(atob((s+'='.repeat((4-s.length%4)%4)).replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+async function assinar(){const reg=await navigator.serviceWorker.ready;let sub=await reg.pushManager.getSubscription();
+  if(!sub){const k=await rpc('urgi_push_chave',{});sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64(k)})}
+  const r=await rpc('urgi_push_salvar',{p_token:TOKEN,p_sub:sub.toJSON()});if(!r.ok)throw new Error(r.erro||'falhou')}
+async function avisos(){
+  const el=$('#avisos');if(!el||ME.status==='bloqueado')return;if($('#avC'))$('#avC').classList.add('hide');
+  const show=(t,d,b)=>{el.classList.remove('hide');el.innerHTML=`<h2 style="margin:0 0 4px">${t}</h2><div class="hint" style="margin:0">${d}</div>${b?`<button class="btn ${b[1]}" id="avB" style="margin-top:12px">${b[0]}</button>`:''}`};
+  if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window)){if(IOS)show('Avisos no celular','No iPhone, os avisos funcionam depois que você instala o app na Tela de Início (iOS 16.4 ou mais novo).');return}
+  if(Notification.permission==='denied')return show('Avisos bloqueados','Libere as notificações da URGI nas configurações do celular para ser avisado na hora.');
+  if(Notification.permission==='granted'&&ls.get('urgi_av')!=='off'){try{await assinar();el.classList.add('hide');const av=$('#avC');if(!av)return;av.classList.remove('hide');av.innerHTML='<span>Avisos de tarefa<small>Você sabe na hora, mesmo com o app fechado</small></span><button class="sw on" id="avB" role="switch" aria-checked="true" aria-label="Avisos de tarefa"></button>';
+      $('#avB').onclick=async()=>{const reg=await navigator.serviceWorker.ready;const sub=await reg.pushManager.getSubscription();if(sub){await rpc('urgi_push_remover',{p_token:TOKEN,p_endpoint:sub.endpoint}).catch(()=>{});await sub.unsubscribe()}ls.set('urgi_av','off');avisos()};return}catch(e){return show('Avisos no celular','Não deu para ligar os avisos neste aparelho. Abra pelo Chrome (Android) ou pelo app instalado (iPhone).',['Tentar de novo','sec']),$('#avB').onclick=avisos}}
+  show('Receba as tarefas na hora','Ligue os avisos para saber da tarefa mesmo com o app fechado.',['Ligar avisos','org']);
+  $('#avB').onclick=async()=>{ls.set('urgi_av','on');await Notification.requestPermission();avisos()};
+}
+if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data==='urgi-atualizar'&&TOKEN){ME&&ME.status==='homologado'?loadCh():home()}});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&TOKEN&&ME&&ME.status!=='bloqueado'&&!$('#fS'))ME.status==='homologado'?(loadCh(),aba==='ganhos'&&$('#a-ganhos')&&ganhos()):home()});
+let aba='servicos',GA=null,mesG=0;let ME=null,CH=[],watch=null,lastSent=0,poll=null;
+function resumo(){if(!GA||!$('#nM'))return;const h=new Date(),so=a=>a.reduce((x,g)=>x+Number(g.valor),0),m=GA.filter(g=>{const d=new Date(g.pago_em||g.em);return g.situacao!=='andamento'&&d.getMonth()===h.getMonth()&&d.getFullYear()===h.getFullYear()});$('#nM').textContent=brl(so(m));$('#nR').textContent=brl(so(GA.filter(g=>['a_receber','aguardando'].includes(g.situacao))))}
+async function home(){
+  try{ME=await rpc('urgi_meu',{p_token:TOKEN})}catch(e){app.innerHTML='<div class="empty">Sem conexão. Tente de novo em instantes.</div>';return}
+  if(!ME){ls.set('urgi_token','');TOKEN=null;return render()}
+  if(ME.trocar)return novaSenha('Escolha sua senha','Da próxima vez, entre só com o CPF e essa senha.',false);
+  if(!ME.tem_senha)return novaSenha('Crie sua senha','Com ela você entra no app quando quiser, em qualquer celular, usando o seu CPF.',false);
+  const stMap={analise:['#f59e0b','Em análise','Recebemos seu cadastro. A URGI confere e avisa você por aqui. Ligue os avisos para saber na hora.'],homologado:['#16a34a','Aprovado','Você já pode receber tarefas. Ligue "Estou disponível" quando quiser.'],pendente:['#c2410c','Falta pouco','Mande o que falta aqui embaixo. Depois a URGI confere e avisa você.'],bloqueado:['#b42318','Bloqueado','Seu cadastro não está ativo. Fale com a URGI.']};
+  const s=stMap[ME.status]||stMap.analise;
+  $('#hdrSt').textContent='';document.body.classList.add('home');
+  const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone,ok=ME.status==='homologado',liga=ok&&(ME.pode||ME.em_servico);
+  const ab=n=>aba===n?'':'hide',hr=new Date().getHours(),oi=hr<5?'Boa noite':hr<12?'Bom dia':hr<18?'Boa tarde':'Boa noite',n1=ME.nome.split(' ')[0];
+  const meiAb=ok&&!ME.pode||qp.get('mei')||mei.ab;
+  const cxMei=ME.mei||ME.status==='bloqueado'||ME.status==='pendente'?'':`<details class="dob" id="meiD" ${meiAb?'open':''}><summary><span class="dias" aria-hidden="true">${Array.from({length:ME.cpf_limite||0},(_,i)=>`<i class="${i<ME.cpf_usados?'u':''}"></i>`).join('')}</span><span>Ganhe mais com o MEI<small>${ME.cpf_limite?`Você usou ${ME.cpf_usados} de ${ME.cpf_limite} dias desta semana`:'Libere as tarefas'}</small></span></summary><div class="in" id="mei"></div></details>`;
+  app.innerHTML=`<section id="a-servicos" class="${ab('servicos')}">
+  <div class="pn ${ok&&ME.disponivel?'on':''}" id="pn"><svg class="rad" viewBox="0 0 300 300" aria-hidden="true"><circle cx="150" cy="150" r="48"/><circle cx="150" cy="150" r="92"/><circle cx="150" cy="150" r="138"/><circle class="ond" cx="150" cy="150" r="138" ${ok&&ME.disponivel?'':'opacity="0"'}/><circle class="pt" cx="150" cy="150" r="7"/></svg>
+  <h1>${ok?oi+', '+esc(n1):s[1]==='Em análise'?'Cadastro em análise':s[1]==='Falta pouco'?'Falta pouco, '+esc(n1):'Cadastro bloqueado'}</h1><p class="loc">${ok?(ME.pode?esc(ME.bairro||'')+', até '+ME.raio_km+' km':'Você já usou os seus dias desta semana.'):esc(ME.obs_status||s[2])}</p>
+  ${liga&&ME.pode?`<button class="lig" id="sw" role="switch" aria-checked="${!!ME.disponivel}"><span><b id="avT">${ME.disponivel?'Disponível':'Indisponível'}</b><span id="avTxt">${ME.disponivel?'Recebendo tarefas perto de você':'Toque para receber tarefas'}</span></span><i class="sw ${ME.disponivel?'on':''}" id="swI"></i></button>`:''}
+  ${ok?`<div class="num"><button data-ir="ganhos"><span>Ganhos do mês</span><b id="nM">${GA?'':'...'}</b></button><button data-ir="ganhos"><span>A receber</span><b id="nR">${GA?'':'...'}</b></button></div>`:''}</div>
+  ${ME.status==='pendente'?'<div class="card" id="pend"></div>':''}
+  <div class="card hide" id="avisos"></div>
+  ${standalone?'':`<div class="inst">${IOS?`<b>Instale o app no iPhone</b><br>1. No Safari, toque em Compartilhar e em <b>Adicionar à Tela de Início</b>.<br>2. Abra a URGI pelo ícone novo.<br>3. Toque em <b>Já tenho cadastro</b> e entre com seu CPF e sua senha.`:`<b>Instale o app no seu celular</b><br>Ele abre direto da tela inicial e avisa quando chegar tarefa.<button class="btn org hide" id="bInst" style="margin-top:12px">Instalar app</button><div id="tInst" style="margin-top:8px">Abra este link no <b>Chrome</b>, toque em ⋮ e em <b>Instalar app</b> ou <b>Adicionar à tela inicial</b>.</div>`}</div>`}
+  ${!ME.pode?cxMei:''}${liga?'<div id="lista"><div class="empty">Carregando...</div></div>':''}${ME.pode?cxMei:''}${ok?'':benef('ben',true)}</section>
+  <section id="a-ganhos" class="${ab('ganhos')}"><div class="empty">Carregando...</div></section>
+  <section id="a-conta" class="${ab('conta')}"><div class="pf"><i aria-hidden="true">${esc(n1[0])}</i><div><b>${esc(ME.nome)}</b><span>${esc([ME.bairro,ME.cidade].filter(Boolean).join(', '))}, até ${ME.raio_km} km</span></div></div>
+  <div class="lst"><div style="cursor:default"><span>Suas áreas<small>${(ME.servicos||[]).map(esc).join(', ')}</small></span></div><div style="cursor:default"><span>Como você recebe<small>${ME.mei?'MEI ou empresa, com '+ME.pct_mei+'% de cada tarefa':'CPF, com '+ME.pct_cpf+'% de cada tarefa. Com MEI, '+ME.pct_mei+'%'}</small></span></div><div id="avC" class="hide"></div><button id="mSen">Trocar senha</button></div>
+  ${ok?benef('ben',false):''}
+  <details class="dob"><summary>Dúvidas</summary><div class="in">${FAQ.map(f=>`<details style="border-top:1px solid var(--line);padding:13px 0"><summary style="min-height:24px;padding:0;font-size:15.5px;font-weight:750">${f[0]}</summary><p class="hint" style="font-size:15px;line-height:1.5">${f[1]}</p></details>`).join('')}</div></details>
+  <div class="lst" style="margin-top:14px">${WA&&(ME.em_servico||ME.status==='bloqueado')?`<a href="https://wa.me/${WA}?text=${encodeURIComponent('Olá! Sou parceiro da URGI ('+ME.nome+') e preciso de ajuda.')}" target="_blank">Falar com a URGI</a>`:''}<button id="sair" style="color:#b42318">Sair deste aparelho</button></div></section>
+  <nav class="nav" aria-label="Menu"><div>${[['servicos','Tarefas','<path d="M4 7h16M4 12h16M4 17h10"/>'],['ganhos','Ganhos','<rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M16 15h2"/>'],['conta','Conta','<circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 4.500-6 8-6s6.500 2 8 6"/>']].map(([k,t,i])=>`<button data-aba="${k}" class="${aba===k?'on':''}" ${aba===k?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${i}</svg>${t}</button>`).join('')}</div></nav>`;
+  const ir=k=>{aba=k;document.querySelectorAll('[data-aba]').forEach(x=>{const o=x.dataset.aba===k;x.classList.toggle('on',o);o?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current')});['servicos','ganhos','conta'].forEach(x=>$('#a-'+x).classList.toggle('hide',x!==k));scrollTo(0,0);if(k==='ganhos')ganhos()};
+  document.querySelectorAll('[data-aba]').forEach(b=>b.onclick=()=>ir(b.dataset.aba));document.querySelectorAll('[data-ir]').forEach(b=>b.onclick=()=>ir(b.dataset.ir));
+  if($('#meiD'))$('#meiD').ontoggle=()=>{mei.ab=$('#meiD').open};
+  if(ok){resumo();if(aba!=='ganhos')rpc('urgi_ganhos',{p_token:TOKEN}).then(x=>{GA=x;resumo()}).catch(()=>{})}
+  if(aba==='ganhos')ganhos();
+  botaoInst();if($('#pend'))pendencia();if($('#mei'))mei();
+  $('#mSen').onclick=()=>novaSenha('Trocar senha','Os outros aparelhos onde você entrou vão pedir a senha nova.',true);
+  $('#sair').onclick=async()=>{if(!confirm('Sair deste aparelho? Para voltar, use o CPF e a senha.'))return;try{const rg=await navigator.serviceWorker.getRegistration(),sub=rg&&await rg.pushManager.getSubscription();if(sub){await rpc('urgi_push_remover',{p_token:TOKEN,p_endpoint:sub.endpoint});await sub.unsubscribe()}}catch(e){}if(ME.disponivel)await rpc('urgi_disponivel',{p_token:TOKEN,p_on:false,p_lat:null,p_lng:null}).catch(()=>{});stopGeo();clearInterval(poll);ls.set('urgi_token','');TOKEN=null;ME=null;GA=null;$('#hdrSt').textContent='';document.body.classList.remove('home');entrar()};
+  avisos();
+  if(ME.status!=='homologado'||!ME.pode&&!ME.em_servico)return;
+  if($('#sw'))$('#sw').onclick=()=>toggle(!ME.disponivel);
+  if(ME.disponivel)startGeo();
+  loadCh();clearInterval(poll);poll=setInterval(loadCh,20000);
+}
+const PD={cnpj:['Seu CNPJ','cnpj'],selfie:['Selfie nova','Rosto visível, sem óculos escuros'],documento:['Frente do documento','RG ou CNH, inteiro e legível'],verso:['Verso do documento','O outro lado do mesmo documento'],comprovante:['Comprovante de endereço','Conta recente de luz, água ou internet'],licenca:['Licença sanitária','Da empresa de dedetização']};
+function pendencia(){const L=(ME.pendencias||[]).filter(k=>PD[k]),N={};if(!L.length){$('#pend').remove();return}
+  $('#pend').innerHTML=`<h2>O que falta</h2>${L.map(k=>k==='cnpj'?`<label for="xC">Seu CNPJ</label><input id="xC" inputmode="numeric"><p class="hint">É com ele que você emite a nota para receber. Não tem? Abra o MEI de graça em <a href="https://www.gov.br/empresas-e-negocios/pt-br/empreendedor" target="_blank" rel="noreferrer" style="color:var(--ac);font-weight:700">gov.br/mei</a> e volte aqui.</p>`:`<div class="ph" data-px="${k}"><img alt=""><div><b>${PD[k][0]}</b><span>${PD[k][1]}</span></div><input type="file" accept="image/*" class="hide"></div>`).join('')}<div id="err" class="err" role="alert"></div><button class="btn org" id="xE" style="margin-top:14px">Enviar</button>`;
+  if($('#xC'))mask($('#xC'),mCNPJ);document.querySelectorAll('[data-px]').forEach(d=>{const i=d.querySelector('input');d.onclick=()=>i.click();i.onclick=e=>e.stopPropagation();i.onchange=async()=>{if(i.files[0]){N[d.dataset.px]=await shrink(i.files[0]);d.querySelector('img').src=N[d.dataset.px]}}});
+  $('#xE').onclick=async()=>{const c=$('#xC')?onlyD($('#xC').value):'';if(c&&c.length!==14)return err('CNPJ incompleto. Confira os números.');if(!c&&!Object.keys(N).length)return err('Mande pelo menos um item.');const p={...N};if(c){p.cnpj=c;try{const r=await fetch('https://brasilapi.com.br/api/cnpj/v1/'+c);if(r.ok){const j=await r.json();if(j.descricao_situacao_cadastral&&j.descricao_situacao_cadastral!=='ATIVA')return err('Esse CNPJ não está ativo na Receita.');p.empresa=j.nome_fantasia||j.razao_social}}catch(e){}}
+    const r=await tenta($('#xE'),()=>rpc('urgi_corrigir',{p_token:TOKEN,p}));if(r.ok){await home();alertBox(r.faltam.length?'Recebido. Ainda falta um item.':'Recebido. Agora é só esperar a conferência.',1)}}}
+const BEN=[['📣','Cliente sem gastar com anúncio','A URGI paga o Google. Se o cliente não fechar, o prejuízo é nosso.'],['💬','Sem ficar no WhatsApp','Atendemos o cliente, passamos o valor e conseguimos a aprovação.'],['🚗','Saiu de casa, recebeu','Em tarefa com visita paga, você recebe mesmo que o cliente não feche.'],['⚡','Pix em até 24 horas','Com as fotos, o cliente pago e a nota enviada, quando precisar. A taxa do cartão é nossa.'],['🛡️','Você protegido','Fotos, aceite e pagamento ficam registrados. Se o cliente reclamar, a conversa é com a gente.'],['🤝','Você é livre','Escolha as tarefas, recuse quando quiser e continue com os seus clientes. Sem mensalidade.']];
+const benef=(id,ab)=>{const cad=id==='ben0',M=+(ME&&ME.pct_mei||60);return `<details class="dob ben" id="${id}" ${ab?'open':''}><summary>${cad?`Fique com até ${M}% de cada tarefa`:'Por que atender pela URGI'}</summary><div class="in"><ul>${BEN.map(b=>`<li><span aria-hidden="true">${b[0]}</span><div><b>${b[1]}</b>${b[2]}</div></li>`).join('')}</ul></div></details>`};
+const FAQ=[['Quanto tempo demora a aprovação?','A URGI confere os seus dados e avisa no app. Ligue os avisos para saber na hora.'],['Quanto eu pago para ser parceiro?','Nada. Não tem mensalidade nem taxa de cadastro.'],['Como recebo as tarefas?','Ligue "Estou disponível". Quando houver uma tarefa perto de você, chega um aviso com o valor que você ganha. Você escolhe se aceita.'],['Posso recusar?','Pode, quantas vezes quiser, sem punição.'],['O valor não compensa ou a tarefa é diferente. E agora?','Abra a tarefa e toque em "Pedir outro valor". Só comece depois que a atualização aparecer.'],['Quando e como recebo?','No Pix do cadastro, em até 24 horas depois da tarefa concluída com fotos e paga pelo cliente. Quem tem MEI envia a nota fiscal pelo link da tarefa. Quem está no CPF não precisa. Acompanhe em Ganhos.'],['Preciso de MEI?','Para começar, não. Só com o CPF você fica com 50% do valor e trabalha até 2 dias por semana. Com o MEI, fica com 60% e trabalha quando quiser.'],['Quanto eu ganho?','Cada tarefa mostra, antes de você aceitar, quanto você ganha nela. São 60% do valor com MEI e 50% no CPF. O restante fica com a URGI e cobre divulgação, atendimento, suporte, garantia e impostos.'],['Posso continuar com os meus clientes?','Pode. Não há exclusividade.'],['Esqueci a senha','Na tela de entrar, toque em "Esqueci a senha ou tenho um código".']];
+function mei(){const st=ME.cnpj_situacao,es=ME.cnpj&&(!st||st==='CONFERIR'),L=ME.cpf_limite,U=ME.cpf_usados;
+  const top=`<p style="font-size:15px;line-height:1.5;color:var(--mut)">${ME.pode||!L?'Abra um MEI, aumente sua porcentagem de ganhos nas tarefas e fique livre para fazer tarefas todos os dias'+(L?`, e não só ${L} dias por semana`:'')+'.':'No CPF, novas tarefas só a partir de segunda-feira. Com o MEI, você volta a receber agora, aumenta sua porcentagem de ganhos e faz tarefas todos os dias.'}</p>`;
+  $('#mei').innerHTML=top+(es?`<p class="hint" style="font-size:14px;line-height:1.5;margin-top:10px"><b>Estamos conferindo o seu CNPJ.</b> ${st==='CONFERIR'?'CNPJ recém-aberto pode demorar um pouco para aparecer na Receita. Você recebe um aviso.':'É rápido.'}</p>`:`${st==='INATIVA'?'<p class="hint" style="font-size:14px;margin-top:10px"><b>O CNPJ que você mandou não está ativo na Receita.</b> Regularize ou coloque outro.</p>':''}<label for="xC">CNPJ do seu MEI ou empresa</label><input id="xC" inputmode="numeric"><div id="err" class="err" role="alert"></div><button class="btn ${ME.pode?'sec':'org'}" id="xE" style="margin-top:14px">Enviar CNPJ</button>
+  <details style="margin-top:14px;border-top:1px solid var(--line);padding-top:12px"><summary style="font-weight:700;font-size:15px;cursor:pointer;min-height:28px">Ainda não tenho MEI</summary><p class="hint" style="font-size:14px;line-height:1.6">1. Abra o site oficial do governo. Abrir é grátis: não pague ninguém por isso.<br>2. Entre com a sua conta gov.br e toque em "Quero ser MEI".<br>3. Escolha a atividade do seu trabalho e o seu endereço.<br>4. No fim aparece o número do CNPJ. Volte aqui e coloque.<br><br>Depois de aberto, o MEI tem uma guia mensal, que é sua, e conta para a sua aposentadoria.</p><a class="btn sec" style="text-decoration:none;margin-top:10px" target="_blank" rel="noreferrer" href="https://www.gov.br/empresas-e-negocios/pt-br/empreendedor">Abrir o site do governo</a></details>`);
+  clearTimeout(mei.t);if(es&&!st)mei.t=setTimeout(()=>{if(TOKEN&&$('#mei'))home()},8000);if(es)return;
+  mask($('#xC'),mCNPJ);$('#xE').onclick=async()=>{const c=onlyD($('#xC').value);if(c.length!==14)return err('CNPJ incompleto. Confira os números.');const r=await tenta($('#xE'),()=>rpc('urgi_corrigir',{p_token:TOKEN,p:{cnpj:c}}));if(r.ok)home()}}
+async function ganhos(){
+  const el=$('#a-ganhos');try{GA=await rpc('urgi_ganhos',{p_token:TOKEN})}catch(e){if(!GA){el.innerHTML='<div class="empty">Sem conexão. Tente de novo em instantes.</div>';return}}
+  const so=a=>a.reduce((x,g)=>x+Number(g.valor),0),ref=g=>new Date(g.pago_em||g.em),R=GA.filter(g=>g.situacao==='recebido'),AR=GA.filter(g=>g.situacao==='a_receber'||g.situacao==='aguardando');
+  const pinta=()=>{const d=new Date();d.setDate(1);d.setMonth(d.getMonth()+mesG);const M=GA.filter(g=>ref(g).getMonth()===d.getMonth()&&ref(g).getFullYear()===d.getFullYear()),MR=M.filter(g=>g.situacao==='recebido'),nm=d.toLocaleDateString('pt-BR',{month:'long',year:'numeric'});
+    const S={recebido:['#15803d','Recebido'],a_receber:['#b45309','A receber'],aguardando:['#b45309','Esperando o cliente pagar'],andamento:['#1A3FE0','Em andamento']};
+    el.innerHTML=`<div class="mes"><button id="mA" aria-label="Mês anterior">‹</button><b>${nm}</b><button id="mP" aria-label="Próximo mês" ${mesG>=0?'disabled':''}>›</button></div>
+     <div class="mesv"><b>${brl(so(MR))}</b><span>${MR.length?`recebidos em ${MR.length} ${MR.length===1?'tarefa':'tarefas'}`:'recebidos neste mês'}</span></div>
+     <div class="duo2"><div><span>A receber</span><b>${brl(so(AR))}</b></div><div><span>Recebido até hoje</span><b>${brl(so(R))}</b></div></div>
+     <h2 class="tt">Tarefas do mês</h2>${M.length?`<div class="lst">${M.map(g=>`<div style="cursor:default"><span>${esc(g.servico)}<small>${ref(g).toLocaleDateString('pt-BR',{day:'numeric',month:'long'})}, ${esc(g.codigo)}</small><small style="font-weight:750;color:${S[g.situacao][0]}">${S[g.situacao][1]}</small>${g.desconto>0?`<small>Já com desconto de ${brl(g.desconto)}</small>`:''}</span><b style="white-space:nowrap;font-size:18px">${brl(g.valor)}</b></div>`).join('')}</div>`:'<div class="vaz"><b>Nenhuma tarefa neste mês</b><p>As tarefas que você fizer aparecem aqui, com o valor e a data do Pix.</p></div>'}`;resumo();
+    $('#mA').onclick=()=>{mesG--;pinta()};$('#mP').onclick=()=>{mesG++;pinta()}};pinta()}
+async function toggle(on){
+  const send=async(lat,lng)=>{const r=await rpc('urgi_disponivel',{p_token:TOKEN,p_on:on,p_lat:lat,p_lng:lng});if(r.ok){ME.disponivel=on;$('#swI').classList.toggle('on',on);$('#sw').setAttribute('aria-checked',on);$('#pn').classList.toggle('on',on);$('.ond').setAttribute('opacity',on?1:0);$('#avT').textContent=on?'Disponível':'Indisponível';$('#avTxt').textContent=on?'Recebendo tarefas perto de você':'Toque para receber tarefas';on?startGeo():stopGeo()}else{alertBox(r.erro);home()}};
+  if(on&&navigator.geolocation){navigator.geolocation.getCurrentPosition(p=>send(p.coords.latitude,p.coords.longitude),()=>send(null,null),{enableHighAccuracy:true,timeout:12000})}else send(null,null);
+}
+function startGeo(){if(watch||!navigator.geolocation)return;watch=navigator.geolocation.watchPosition(p=>{const t=Date.now();if(t-lastSent<60000)return;lastSent=t;rpc('urgi_disponivel',{p_token:TOKEN,p_on:true,p_lat:p.coords.latitude,p_lng:p.coords.longitude}).catch(()=>{})},()=>{},{enableHighAccuracy:true,maximumAge:30000})}
+function stopGeo(){if(watch){navigator.geolocation.clearWatch(watch);watch=null}}
+let seen=new Set(JSON.parse(ls.get('urgi_seen')||'[]'));
+async function loadCh(){
+  try{CH=await rpc('urgi_meus_chamados',{p_token:TOKEN})}catch(e){return}
+  const el=$('#lista');if(!el)return;
+  const novos=CH.filter(c=>!c.meu&&!seen.has(c.id));if(novos.length){try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}novos.forEach(c=>seen.add(c.id));ls.set('urgi_seen',JSON.stringify([...seen]))}
+  if(!CH.length){el.innerHTML=`<div class="vaz"><b>Nenhuma tarefa agora</b><p>${ME.disponivel?'Quando aparecer uma perto de você, ela chega aqui.':'Fique disponível para receber as tarefas perto de você.'}</p></div>`;return}
+  const cart=c=>{const et=!c.meu?'':c.alerta?'Precisa da sua resposta':c.espera_pag?'Esperando o cliente pagar':c.status==='concluido'?'Concluída':c.aceita?'Em andamento':'Falta você aceitar',v=c.meu&&!c.alerta&&(c.aceita||c.status==='concluido');
+   return `<div class="tar ${c.meu?'':'nova'}">${et?`<div class="et ${v&&!c.espera_pag?'v':''}">${et}</div>`:''}<div class="cab"><b>${esc(c.servico)}</b>${c.dist_km!=null&&c.status!=='concluido'?`<span>${String(c.dist_km).replace('.',',')} km</span>`:''}</div>
+   <p>${esc([c.bairro,c.cidade].filter(Boolean).join(', '))}${c.descricao?'<br>'+esc(c.descricao):''}</p>${c.meu&&c.aceita&&c.endereco?`<p class="cli"><b>${esc(c.cliente_nome||'Cliente')}</b><br>${esc(c.endereco)}<br><a target="_blank" rel="noreferrer" href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent([c.endereco,c.bairro,c.cidade].filter(Boolean).join(', '))}">Abrir no mapa</a></p>`:''}
+   ${c.valor_repasse>0?`<div class="gan"><span>${c.status==='concluido'?'Você ganhou nesta tarefa':'Valor inicial<br>Nesta tarefa você ganha'}</span><b>${brl(c.valor_repasse)}</b></div>`:'<p style="margin-bottom:14px">Valor a combinar</p>'}
+   ${!c.meu?`<button class="btn org" data-ac="${c.id}">Aceitar tarefa</button>${ME.mei?'':`<p style="font-size:14px;margin-top:12px">Abra um MEI, aumente sua porcentagem de ganhos e faça tarefas todos os dias, e não só ${ME.cpf_limite} dias por semana.</p>`}`:c.ordem?`<a class="btn ${c.status==='concluido'&&!c.espera_pag&&!c.alerta?'sec':'org'}" href="ordem/?t=${c.ordem}">${c.alerta?'Ver e responder':c.espera_pag?'Mostrar o QR Code':c.status==='concluido'?'Ver tarefa':c.aceita?'Fotos e conclusão':'Aceitar e ver o endereço'}</a>`:''}</div>`};
+  const nv=CH.filter(c=>!c.meu),mi=CH.filter(c=>c.meu);el.innerHTML=(nv.length?`<h2 class="tt">${nv.length===1?'Tarefa nova':'Tarefas novas'}</h2>`+nv.map(cart).join(''):'')+(mi.length?`<h2 class="tt">${mi.length===1?'Sua tarefa':'Suas tarefas'}</h2>`+mi.map(cart).join(''):'');
+  el.querySelectorAll('[data-ac]').forEach(b=>b.onclick=async()=>{b.disabled=true;b.textContent='Aceitando...';const r=await rpc('urgi_aceitar',{p_token:TOKEN,p_chamado:+b.dataset.ac});if(!r.ok)alertBox(r.erro);await loadCh();const k=CH.find(x=>x.id===+b.dataset.ac);if(r.ok&&k&&k.ordem)location.href='ordem/?t='+k.ordem});
+}
+function alertBox(m,ok){const d=document.createElement('div');d.className='err';d.setAttribute('role','status');d.style.cssText='display:block;position:fixed;left:16px;right:16px;bottom:calc(88px + env(safe-area-inset-bottom));z-index:99'+(ok?';background:#e7f6ec;color:#15803d':'');d.textContent=m;document.body.appendChild(d);setTimeout(()=>d.remove(),3500)}
+if(qp.get('entrar')&&!TOKEN)entrar();else render();
+if(qp.get('mei')){let n=0;const t=setInterval(()=>{const e=$('#meiD');if(e){e.scrollIntoView({block:'center'});clearInterval(t)}else if(++n>40)clearInterval(t)},500)}
+</script>
+</body>
+</html>
