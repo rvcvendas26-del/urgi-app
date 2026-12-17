@@ -156,7 +156,7 @@ const fone=t=>{t=String(t||'').replace(/\D/g,'');return t.length<=11?'55'+t:t};
 async function verWa(){try{const j=await fin('conta',{});WAON=!!j.wa;load.wa=1}catch(e){}}
 async function load(){
   if(!load.wa)verWa();
-  try{const j=await api('painel');if(!j.ok)return;ASON=!!j.asaas;IDON=!!j.ident;if(j.pct_mei){PM=+j.pct_mei;PC=+j.pct_cpf}P=j.parceiros;C=j.chamados.concat(XC.filter(x=>!j.chamados.some(c=>c.id===x.id)));draw();localiza()}catch(e){}
+  try{const j=await api('painel');if(!j.ok)return;ASON=!!j.asaas;IDON=!!j.ident;if(j.pct_mei){PM=+j.pct_mei;PC=+j.pct_cpf}P=j.parceiros;PO=j.posts||[];C=j.chamados.concat(XC.filter(x=>!j.chamados.some(c=>c.id===x.id)));draw();localiza()}catch(e){}
 }
 /* pedido que a IA abriu chega sem ponto no mapa: acha o endereço uma vez e guarda */
 const LOC=new Set();
@@ -544,7 +544,8 @@ function cartaoIdent(){const B=$('#idC');if(!B)return;
   if(IDON){B.innerHTML='<b>Aprovação automática <span style="color:#15803d">ligada</span></b><p class="mut" style="margin-top:4px">Quem passa no documento, no rosto, no nome, no nascimento e no CPF é aprovado sozinho. Com qualquer dúvida, o cadastro vem para você.</p><button class="btn sec" id="idO" style="margin-top:10px">Desligar</button>';$('#idO').onclick=async()=>{if(!confirm('Desligar a aprovação automática? Todos os cadastros voltam para você.'))return;const j=await ide('desligar');if(!j.ok)return toast(j.erro);IDON=false;cartaoIdent()};return}
   B.innerHTML='<b>Aprovação automática</b><p class="mut" style="margin-top:4px">Desligada. Cole a chave da Didit para ligar.</p><label for="idK">Chave da Didit</label><input id="idK" type="password" autocomplete="off"><button class="btn" id="idL" style="width:100%;margin-top:10px">Ligar</button>';
   $('#idL').onclick=async()=>{const v=$('#idK').value.trim(),b=$('#idL');if(!v)return toast('Cole a chave da Didit.');b.disabled=true;b.textContent='Conferindo...';const j=await ide('ligar',{chave:v});if(!j.ok){b.disabled=false;b.textContent='Ligar';return toast(j.erro)}IDON=true;toast('Aprovação automática ligada');cartaoIdent()}}
-let TAB='',TQ='',TS='';
+let TAB='',TQ='',TS='',PO=[];
+function cartPosts(){const V=PO.filter(x=>x.visitas||x.cadastros);return `<div class="card" style="margin-top:12px"><b>Qual post traz mais técnicos</b>${V.length?V.map(x=>`<div style="display:flex;justify-content:space-between;gap:12px;margin-top:12px;font-size:15px"><span>${esc(x.nome)}</span><b style="text-align:right;flex:none">${x.cadastros} cadastro${x.cadastros===1?'':'s'}<span class="mut" style="display:block;font-weight:500">${x.visitas} visita${x.visitas===1?'':'s'}</span></b></div>`).join(''):'<p class="mut" style="margin-top:4px">Os números aparecem quando alguém abrir o link de um post.</p>'}</div>`}
 function listP(filtro){const G=k=>P.filter(p=>k==='ap'?p.status==='analise'||p.status==='pendente':k==='at'?p.status==='homologado':p.status==='bloqueado');
   if(filtro==='analise')TAB='ap';if(!TAB)TAB=P.some(p=>p.status==='analise')?'ap':'at';
   const X=G(TAB),S=[...new Set(X.flatMap(p=>p.servicos||[]))].sort((a,b)=>a.localeCompare(b,'pt-BR'));if(TS&&!S.includes(TS))TS='';
@@ -557,6 +558,7 @@ function listP(filtro){const G=k=>P.filter(p=>k==='ap'?p.status==='analise'||p.s
   const foco=document.activeElement&&document.activeElement.id==='tq',ab=!!($('#dB .aj')&&$('#dB .aj').open);
   open('Técnicos',`<div class="seg" role="group" aria-label="Situação">${tb('ap','Aprovar',nA)}${tb('at','Ativos')}${tb('bl','Bloqueados')}</div><input id="tq" class="bus" type="search" placeholder="Buscar nome, telefone ou bairro" aria-label="Buscar técnico" value="${esc(TQ)}">${S.length>1&&X.length>3?`<div class="cats"><button data-ts="" aria-pressed="${!TS}">Todos</button>${S.map(x=>`<button data-ts="${esc(x)}" aria-pressed="${TS===x}"><i aria-hidden="true">${CAT[x]||'🔧'}</i>${esc(x)}</button>`).join('')}</div>`:''}<div style="margin-top:14px">${L.map(cart).join('')||`<div class="vazio"><b>${TQ||TS?'Ninguém encontrado':vz[0]}</b><p>${TQ||TS?'Mude a busca ou o serviço.':vz[1]}</p></div>`}</div>
   <button class="btn sec" id="tCv" style="width:100%;min-height:50px;font-size:15px;margin-top:6px">Copiar link de cadastro</button>
+  ${cartPosts()}
   <details class="aj"${ab?' open':''}><summary>Ajustes e segurança</summary><div class="card" id="idC" style="margin-top:12px"></div><div class="card"><b>Segurança da Central</b><p class="mut" style="margin-top:4px">Perdeu o celular ou entrou em outro aparelho? Saia de todos e entre de novo.</p><div class="btns"><button class="btn sec" id="sA">Sair deste aparelho</button><button class="btn red" id="sT">Sair de todos</button></div></div></details>`,'p');cartaoIdent();$('#sA').onclick=()=>sair();$('#sT').onclick=()=>sair(true);
   const B=$('#dB'),tq=$('#tq');if(foco){tq.focus();tq.setSelectionRange(TQ.length,TQ.length)}let tt;tq.oninput=()=>{TQ=tq.value;clearTimeout(tt);tt=setTimeout(()=>listP(),300)};
   $('#tCv').onclick=()=>navigator.clipboard.writeText('https://app.urgi.com.br/').then(()=>toast('Link do cadastro copiado'),()=>toast('app.urgi.com.br'));

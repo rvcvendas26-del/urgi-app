@@ -107,11 +107,13 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(
 // sessão deste aparelho: criada só com senha e código
 const qp=new URLSearchParams(location.search);
 let TOKEN=ls.get('urgi_token');
+/* de qual post a pessoa veio: ?p=d1 */
+const POST=(qp.get('p')||'').toLowerCase();if(/^[a-z0-9]{1,12}$/.test(POST)&&!TOKEN){ls.set('urgi_post',POST);rpc('urgi_post_visita',{p_codigo:POST}).catch(()=>{})}
 
 /* ================= CADASTRO ================= */
 const F={tipo:'autonomo',servicos:[],raio_km:10,fotos:[]};
 let step=0;
-const VER='22';
+const VER='23';
 /* texto do cadastro sobrevive a uma recarga da página; fotos não são guardadas */
 const RASC=['nome','cpf','nasc','telefone','email','tipo','cnpj','empresa','servicos','experiencia','cep','num','rua','bairro','cidade','lat','lng','raio_km','pix','vWa','vEm'];
 const guarda=()=>{try{const o={step:Math.min(step,3)};RASC.forEach(k=>o[k]=F[k]);sessionStorage.setItem('urgi_rasc',JSON.stringify(o))}catch(e){}};
@@ -269,7 +271,7 @@ function render(){
   verSenha();$('#bk').onclick=()=>{F.pix=$('#pix').value;step=3;render()};
   $('#nx').onclick=async()=>{F.pix=$('#pix').value.trim();if(!F.pix)return err('Informe sua chave Pix.');const SEN=$('#sen').value;if(SEN.length<6)return err('Crie uma senha com pelo menos 6 letras ou números.');if(!$('#ac').checked)return err('Aceite o termo para continuar.');
     const b=$('#nx');b.disabled=true;b.textContent='Enviando...';err('');
-    try{const r=await rpc('urgi_cadastrar',{p:{nome:F.nome,cpf:F.cpf,nasc:F.nasc,telefone:F.telefone,email:F.email,tipo:F.tipo,cnpj:F.cnpj,empresa:F.empresa,servicos:F.servicos,cep:F.cep,endereco:[F.rua,F.num].filter(Boolean).join(', '),bairro:F.bairro,cidade:F.cidade,lat:F.lat,lng:F.lng,raio_km:F.raio_km,pix:F.pix,experiencia:F.experiencia,selfie:F.selfie,documento:F.documento,verso:F.verso,comprovante:F.comprovante,licenca:F.licenca||null,fotos:F.fotos,senha:SEN,termo:true,verif_wa:F.vWa&&F.vWa.id,verif_email:F.vEm&&F.vEm.id,aparelho:navigator.userAgent}});
+    try{const r=await rpc('urgi_cadastrar',{p:{nome:F.nome,cpf:F.cpf,nasc:F.nasc,telefone:F.telefone,email:F.email,tipo:F.tipo,cnpj:F.cnpj,empresa:F.empresa,servicos:F.servicos,cep:F.cep,endereco:[F.rua,F.num].filter(Boolean).join(', '),bairro:F.bairro,cidade:F.cidade,lat:F.lat,lng:F.lng,raio_km:F.raio_km,pix:F.pix,experiencia:F.experiencia,selfie:F.selfie,documento:F.documento,verso:F.verso,comprovante:F.comprovante,licenca:F.licenca||null,fotos:F.fotos,senha:SEN,termo:true,verif_wa:F.vWa&&F.vWa.id,verif_email:F.vEm&&F.vEm.id,origem:ls.get('urgi_post'),aparelho:navigator.userAgent}});
       if(!r.ok&&r.verif){F[r.verif==='wa'?'vWa':'vEm']=null;step=0;render();scrollTo(0,0);return err(r.erro)}
       if(!r.ok){if(/verso|comprovante|selfie|Foto/i.test(r.erro||'')){step=3;render();scrollTo(0,0);return err(r.erro+'.')}b.disabled=false;b.textContent='Enviar cadastro';return err(r.erro||'Não foi possível enviar.')}
       try{sessionStorage.removeItem('urgi_rasc')}catch(e){}
