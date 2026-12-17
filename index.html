@@ -182,7 +182,7 @@ function render(){
   <label>Nome completo</label><input id="nome" autocomplete="name" value="${esc(F.nome)}">
   <div class="row" style="grid-template-columns:1.2fr 1fr"><div><label>CPF</label><input id="cpf" inputmode="numeric" value="${esc(F.cpf)}"></div><div><label>Nascimento</label><input id="nasc" type="date" value="${esc(F.nasc)}"></div></div>
   <label>WhatsApp</label><input id="tel" inputmode="tel" value="${esc(F.telefone)}" placeholder="(11) 90000-0000">
-  <p class="hint">Mandamos um código para confirmar. É por ele que chegam as tarefas.</p><label>E-mail</label><input id="email" type="email" value="${esc(F.email)}">
+  <p class="hint">É por ele que a URGI fala com você. Confira o número.</p><label>E-mail</label><input id="email" type="email" value="${esc(F.email)}">
   <label>Você atende como</label><div class="seg" id="tipo">${[['autonomo','Autônomo'],['mei','MEI'],['empresa','Empresa']].map(([v,t])=>`<label class="${F.tipo===v?'on':''}"><input type="radio" name="tp" value="${v}">${t}</label>`).join('')}</div>
   <p class="hint" id="autoT">Só com o CPF, você pode trabalhar até 2 dias por semana. Com o MEI, que é grátis para abrir em gov.br/mei, trabalha quando quiser.</p><div id="cnpjBox" class="${F.tipo==='autonomo'?'hide':''}"><label>CNPJ</label><input id="cnpj" inputmode="numeric" value="${esc(F.cnpj)}"><label>Nome da empresa</label><input id="empresa" value="${esc(F.empresa)}"></div>
   ${nav(false)}</div><button class="btn sec" id="jaTenho">Já tenho cadastro</button>`;
