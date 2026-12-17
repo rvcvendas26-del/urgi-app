@@ -51,7 +51,7 @@ def page(slug,srv,nomeh1,linhas,title,desc,sub,cidade,caso,dets,faq,links,trilha
     d=f'{OUT}/{slug}'; os.makedirs(d,exist_ok=True); open(d+'/index.html','w').write(h); PG.append((url,title,desc))
 def hubslug(srv,c='guarulhos'): return f'{srv}-{c}'
 def corta(t,n=155): return t if len(t)<=n else t[:n].rsplit(' ',1)[0].rstrip(',.:;')+'...'
-V='3'
+V='5'
 shutil.rmtree(OUT,ignore_errors=True); os.makedirs(OUT)
 PR={s:[p for p in P if p[1]==s] for s in S}
 def pslug(p): return p[0] if 'guarulhos' in p[0] or 'Guarulhos' not in p[2] else p[0]+'-guarulhos'
@@ -81,7 +81,7 @@ for srv,(nome,tit,lead,msg) in S.items():
         page(pslug(p),srv,h1a,(K[slug],'em Guarulhos?' if g else 'ou na Ayrton?',fim),t,desc,x['sub'],'Guarulhos',f'{msg} em Guarulhos. Meu caso: {K[slug].lower()}.' if g else f'{msg}. Meu caso: carro quebrou na rodovia.',dets,fq,links,[('Serviços',BASE),(S[srv][0],BASE+hubslug(srv)+'/')])
 ORD=('borracheiro','chaveiro','guincho','cacamba','desentupidora','dedetizacao')
 page('',None,'Serviços de urgência em Guarulhos',('Deu problema','em Guarulhos?',('Chama a','Urgi.')),'Serviços de urgência em Guarulhos, 24 horas | URGI','A URGI é uma empresa de serviços de urgência: borracheiro, chaveiro, guincho, caçamba, desentupidora e dedetização. Chame no WhatsApp.','Borracheiro, chaveiro, guincho, caçamba, desentupidora e dedetização. Um número só para resolver.','Guarulhos','Preciso de um serviço.','',[],[(X[s]['hub'],[(hubslug(s,c),cn) for c,cn in C.items()]+[(pslug(p),K[p[0]]) for p in PR[s]]) for s in ORD],[])
-for f in('p.css','p.js','serif.woff2'): shutil.copy('/home/claude/seo/'+f,OUT+'/'+f)
+for f in('archivo.woff2','p.css','p.js','serif.woff2'): shutil.copy('/home/claude/seo/'+f,OUT+'/'+f)
 open(ROOT+'/sitemap.xml','w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join(f'<url><loc>{u}</loc><lastmod>{HOJE}</lastmod></url>\n' for u,_,_ in PG)+'</urlset>\n')
 open(ROOT+'/robots.txt','w').write('User-agent: *\nAllow: /\nSitemap: https://app.urgi.com.br/sitemap.xml\n')
 print(len(PG)); assert len({u for u,_,_ in PG})==len(PG) and len({t for _,t,_ in PG})==len(PG) and len({d for *_,d in PG})==len(PG)
