@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Seu atendimento · URGI</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'self' 'unsafe-inline';style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;font-src https://fonts.gstatic.com;img-src 'self' data: blob: https://fwpqsegxjxmulfvizliq.supabase.co https://tile.openstreetmap.org;media-src https://fwpqsegxjxmulfvizliq.supabase.co blob:;connect-src 'self' https://fwpqsegxjxmulfvizliq.supabase.co ;worker-src 'self';manifest-src 'self';form-action 'self';base-uri 'none';object-src 'none'">
+<script>if(top!==self){document.documentElement.textContent='';throw new Error('quadro')}</script>
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#0B1433">
@@ -114,7 +116,7 @@ function draw(){
    <ul><li><span aria-hidden="true">🛡️</span><div><b>Garantia de 90 dias</b>Voltou o problema, a gente volta sem custo.</div></li><li><span aria-hidden="true">🪪</span><div><b>Técnico identificado</b>Você sabe quem vai chegar antes de abrir a porta.</div></li><li><span aria-hidden="true">✍️</span><div><b>Valor por escrito</b>Nada muda sem você aprovar aqui.</div></li><li><span aria-hidden="true">🤝</span><div><b>A URGI responde pelo serviço</b>Deu problema ou o técnico causou um dano, você cobra da URGI, não dele.</div></li></ul>
    <p><b>Se alguém oferecer fazer por fora, não feche.</b> Em serviço combinado ou pago direto ao técnico, a URGI não tem registro, não dá garantia e não consegue ajudar se algo der errado. Avise a gente.</p></div>`:''}
   <a class="btn sec" style="margin-top:14px" target="_blank" href="${zap('Olá! Tenho uma dúvida sobre o atendimento '+d.codigo+'.')}">💬 Falar com a URGI</a>
-  <footer>URGI Serviços · RVC VENDAS LTDA<br>CNPJ 66.927.529/0001-63 · Garantia de 90 dias</footer></div>
+  <footer>URGI Serviços · RVC VENDAS LTDA<br>CNPJ 66.927.529/0001-63 · Garantia de 90 dias<br><a href="../politicas/" style="color:inherit">Privacidade e termos</a></footer></div>
   ${acao&&!espera&&(d.orc==='enviado'||d.online)?`<div class="sb off" id="sb"><div class="w"><button class="btn org" id="sgo">${d.orc==='enviado'?'✅ '+(final?'Aprovar o valor final':'Aprovar a ordem'):'💳 Pagar '+brl(dv.valor)}</button></div></div>`:''}`;
   if(d.provas>0)galeria(d.provas);
   if($('#pr'))$('#pr').onclick=()=>print();
