@@ -148,7 +148,7 @@ for (x,srv),dia in PUB:
 ORD=('borracheiro','chaveiro','guincho','cacamba','desentupidora','dedetizacao')
 page('',None,'Serviços de urgência em Guarulhos',('Deu problema','em Guarulhos?',('Chama a','Urgi.')),'Serviços de urgência em Guarulhos, 24 horas | URGI','A URGI é uma empresa de serviços de urgência: borracheiro, chaveiro, guincho, caçamba, desentupidora e dedetização. Chame no WhatsApp.','Borracheiro, chaveiro, guincho, caçamba, desentupidora e dedetização. Um número só para resolver.','Guarulhos','Preciso de um serviço.','',[],[(X[s]['hub'],[(pslug(p),K[p[0]]) for p in PR[s]]+[(hubslug(s,c),cn) for c,cn in C.items()]+[(f"{s}-{x['s']}",x['n']) for (x,q),_ in PUB if q==s]) for s in ORD],[])
 for f in('archivo.woff2','p.css','p.js','serif.woff2'): shutil.copy(AQUI+'/'+f,OUT+'/'+f)
-open(ROOT+'/sitemap.xml','w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join(f'<url><loc>{u}</loc><lastmod>{d}</lastmod></url>\n' for u,_,_,d in PG)+'</urlset>\n')
+open(ROOT+'/sitemap.xml','w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join(f'<url><loc>{u}</loc><lastmod>{max(d,'2026-12-19')}</lastmod></url>\n' for u,_,_,d in PG)+'</urlset>\n')
 open(ROOT+'/robots.txt','w').write('User-agent: *\nAllow: /\nSitemap: https://app.urgi.com.br/sitemap.xml\n')
 U_={p[0] for p in PG}
 assert len(U_)==len(PG)==len({p[1] for p in PG})==len({p[2] for p in PG}),'repetido'
