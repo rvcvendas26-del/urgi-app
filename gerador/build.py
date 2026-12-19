@@ -57,6 +57,23 @@ V='8'
 shutil.rmtree(OUT,ignore_errors=True); os.makedirs(OUT)
 PR={s:[p for p in P if p[1]==s] for s in S}
 def pslug(p): return p[0] if 'guarulhos' in p[0] or 'Guarulhos' not in p[2] else p[0]+'-guarulhos'
+# ---------- palavras de busca (pedido do Marcos 19/12): o bairro em destaque e as frases que o cliente digita no Google
+KW={'desentupidora':['Desentupidora perto de mim','Empresa de desentupimento','Desentupidora 24 horas','Desentupir pia, vaso e esgoto'],
+'dedetizacao':['Dedetizadora perto de mim','Empresa de dedetização','Dedetização de baratas e ratos','Controle de pragas'],
+'chaveiro':['Chaveiro perto de mim','Chaveiro 24 horas','Chaveiro automotivo','Abrir porta trancada'],
+'borracheiro':['Borracheiro perto de mim','Borracheiro móvel 24 horas','Socorro de pneu','Troca de pneu na rua'],
+'guincho':['Guincho perto de mim','Guincho 24 horas','Reboque de carro','Guincho para moto'],
+'cacamba':['Caçamba de entulho perto de mim','Aluguel de caçamba','Caçamba para reforma','Retirada de entulho']}
+KWT={'desentupidora':['Mandamos o desentupidor que está mais perto de você {em}. Pia, vaso, ralo, caixa de gordura e esgoto.','Somos uma empresa: você paga para a URGI, com CNPJ, comprovante e garantia de 90 dias.','Entupiu de madrugada ou no domingo? Chame a qualquer hora {em}.'],
+'dedetizacao':['Mandamos a dedetizadora que atende mais perto de você {em}, para casa, apartamento ou comércio.','Somos uma empresa: o controle é feito por empresa com licença sanitária, com comprovante.','Barata, rato, cupim, formiga e escorpião {em}. Você recebe o orçamento antes.'],
+'chaveiro':['Mandamos o chaveiro que está mais perto de você {em}, para porta, portão ou carro.','Somos uma empresa: você sabe quem vai, com nome e foto, e paga para a URGI com comprovante.','Trancado para fora de madrugada {em}? Chame a qualquer hora.'],
+'borracheiro':['Mandamos o borracheiro que está mais perto de você {em}. Ele vai até o carro, a moto ou o caminhão.','Somos uma empresa: você recebe o valor antes e paga para a URGI, com comprovante.','Pneu furado na rua {em}, com ou sem estepe? Chame a qualquer hora.'],
+'guincho':['Mandamos o guincho que está mais perto de você {em}, para levar o carro ou a moto aonde precisar.','Somos uma empresa: o valor é combinado antes e o pagamento vai para a URGI, com comprovante.','Carro parou {em} de madrugada? Chame a qualquer hora.'],
+'cacamba':['Entregamos a caçamba {em} no dia combinado, com retirada e descarte no mesmo valor.','Somos uma empresa: você paga para a URGI, com CNPJ e comprovante.','Reforma, obra, terra ou limpeza {em}. Você recebe o valor antes.']}
+def kwsec(srv,em):
+    k=KW[srv]; t=KWT[srv]
+    return (f'<section class="sec"><div class="w"><div class="rv"><h2>{e(k[0])} <span class="it">{e(em)}</span></h2><p class="sub" style="margin-top:10px">{e(t[0].format(em=em))}</p></div>'
+      f'<div class="tr" style="margin-top:22px">'+''.join(f'<div class="rv"><h3 style="font-size:clamp(20px,2.2vw,28px);font-weight:850;text-transform:uppercase;line-height:1.1;margin-bottom:10px">{e(k[i])} {e(em)}</h3><p>{e(t[i if i<3 else 2].format(em=em))}</p></div>' for i in (1,2,3))+'</div></div></section>')
 for srv,(nome,tit,lead,msg) in S.items():
     x=X[srv]
     for c,cn in C.items():
@@ -65,9 +82,9 @@ for srv,(nome,tit,lead,msg) in S.items():
         fq=[src[(k*2)%7][6][0],src[(k*2+1)%7][6][1]]+([quanto[6][0]] if c=='guarulhos' else [])
         dets=det(f'{nome} em {cn}: como atendemos',par(L[srv,c]),True)+det('Bairros atendidos',par(B[c]+'. Não achou o seu? Pergunte no WhatsApp.'))
         links=[('Qual é o seu caso?',[(pslug(p),K[p[0]]) for p in PR[srv]]),('Outras cidades',[(hubslug(srv,d),f'{nome} em {dn}') for d,dn in C.items() if d!=c])]
-        title=f'{x["hub"]} em {cn}: chame no WhatsApp | URGI'
+        title=f'{KW[srv][0]} em {cn}: 24h no WhatsApp | URGI'
         desc=corta(f'{x["emp"]} em {cn}, com atendimento 24 horas. {lead} Chame no WhatsApp e receba o valor antes.')
-        page(hubslug(srv,c),srv,f'{nome} em {cn}',(x['hub'],f'em {cn}?' if len(cn)<11 else f'em {"Itaquá" if c.startswith("ita") else "Mogi"}?',x['fim']),title,desc,x['sub'],cn,f'{msg} em {cn}.',dets,fq,links,[('Serviços',BASE)])
+        page(hubslug(srv,c),srv,f'{nome} em {cn}',(x['hub'],f'em {cn}?' if len(cn)<11 else f'em {"Itaquá" if c.startswith("ita") else "Mogi"}?',x['fim']),title,desc,x['sub'],cn,f'{msg} em {cn}.',dets,fq,links,[('Serviços',BASE)],kwsec(srv,'em '+cn))
     for p in PR[srv]:
         slug,_,h1a,lead,ag,res,fq=p; pr=slug.startswith('quanto')
         dets=det('O valor muda com o quê?' if pr else 'O que pode ser',par(lead),True)+det('Antes de fechar' if pr else 'Enquanto espera','<ol>'+''.join(f'<li>{e(z)}</li>' for z in ag)+'</ol>')+det('Como funciona na URGI' if pr else 'Como resolvemos',par(res))
@@ -109,6 +126,7 @@ def radar(x):
     an=''.join(f'<ellipse cx="300" cy="200" rx="{205*k/3:.0f}" ry="{150*k/3:.0f}" fill="none" stroke="rgba(124,147,255,.28)"/>' for k in(1,2,3))
     L=len(x['n'])*11+30
     return f'<svg class="rd" viewBox="0 0 600 400" role="img" aria-label="{e(x["n"])} e os vizinhos atendidos">{an}<g class="vr"><path d="M300 200L505 200A205 150 0 0 0 445 94z" fill="rgba(124,147,255,.22)"/></g>{"".join(o)}<circle class="po" cx="300" cy="200" r="12" fill="#FF6A1F"/><circle cx="300" cy="200" r="8" fill="#FF6A1F" stroke="#fff" stroke-width="3"/><g><rect x="{300-L/2:.0f}" y="214" width="{L:.0f}" height="28" rx="14" fill="#fff"/><text x="300" y="233" text-anchor="middle" style="fill:#0B1433;font-weight:800">{e(x["n"])}</text></g></svg>'
+
 MOD=['{N} fica perto de {r}. ','Quem está {p} {N} conhece bem {r}. ','A referência {p} {N} é {r}. ','{N}: {r}. ']
 for (x,srv),dia in PUB:
     X_=X[srv]; nome,tit,lead,msg=S[srv]; slug=f"{srv}-{x['s']}"; H=h(slug); N=x['n']; em=f"{x['p']} {N}"
@@ -123,8 +141,9 @@ for (x,srv),dia in PUB:
     links=[(f'{nome} perto de você',per)]+([(f'Outros serviços {em}',out)] if out else [])+[('Qual é o seu caso?',[(pslug(p),K[p[0]]) for p in PR[srv]])]
     ext=f'<section class="sec" style="padding-bottom:0"><div class="stg rv zo"><div><h2>{'Entregamos' if srv=='cacamba' else 'Vamos até você'} <span class="it">{e(em)}.</span></h2><p>{e(f"Vizinhos atendidos: {viz[0]}, {viz[1]} e {viz[2]}.")}</p></div>{radar(x)}</div></section>'
     loc=N if x['f']=='c' else f"{N}, {'Guarulhos' if x['f']=='g' else 'São Paulo'}"
-    title=f"{X_['hub']} {em}{'' if x['f']=='c' else ', Guarulhos' if x['f']=='g' else ', SP'} | URGI"
+    title=f"{KW[srv][0]} {em}{'' if x['f']=='c' else ', Guarulhos' if x['f']=='g' else ', SP'} | 24h URGI"
     desc=corta(f"{X_['emp']} {em}{sub_l}. {lead} Chame no WhatsApp e receba o valor antes.")
+    ext=ext+kwsec(srv,em)
     page(slug,srv,f'{nome} {em}',(X_['hub'],f'{em}?',X_['fim']),title,desc,X_['sub'],N,f"{msg} {em}{'' if x['f']=='c' else ', Guarulhos' if x['f']=='g' else ', São Paulo'}.",dets,fq,links,[('Serviços',BASE),(nome,BASE+hubslug(srv)+'/')],ext,loc,dia)
 ORD=('borracheiro','chaveiro','guincho','cacamba','desentupidora','dedetizacao')
 page('',None,'Serviços de urgência em Guarulhos',('Deu problema','em Guarulhos?',('Chama a','Urgi.')),'Serviços de urgência em Guarulhos, 24 horas | URGI','A URGI é uma empresa de serviços de urgência: borracheiro, chaveiro, guincho, caçamba, desentupidora e dedetização. Chame no WhatsApp.','Borracheiro, chaveiro, guincho, caçamba, desentupidora e dedetização. Um número só para resolver.','Guarulhos','Preciso de um serviço.','',[],[(X[s]['hub'],[(pslug(p),K[p[0]]) for p in PR[s]]+[(hubslug(s,c),cn) for c,cn in C.items()]+[(f"{s}-{x['s']}",x['n']) for (x,q),_ in PUB if q==s]) for s in ORD],[])
