@@ -74,30 +74,6 @@ def kwsec(srv,em):
     k=KW[srv]; t=KWT[srv]
     return (f'<section class="sec"><div class="w"><div class="rv"><h2>{e(k[0])} <span class="it">{e(em)}</span></h2><p class="sub" style="margin-top:10px">{e(t[0].format(em=em))}</p></div>'
       f'<div class="tr" style="margin-top:22px">'+''.join(f'<div class="rv"><h3 style="font-size:clamp(20px,2.2vw,28px);font-weight:850;text-transform:uppercase;line-height:1.1;margin-bottom:10px">{e(k[i])} {e(em)}</h3><p>{e(t[i if i<3 else 2].format(em=em))}</p></div>' for i in (1,2,3))+'</div></div></section>')
-for srv,(nome,tit,lead,msg) in S.items():
-    x=X[srv]
-    for c,cn in C.items():
-        quanto=[p for p in PR[srv] if p[0].startswith('quanto')][0]
-        k=list(C).index(c); src=[p for p in PR[srv] if not p[0].startswith('quanto')]
-        fq=[src[(k*2)%7][6][0],src[(k*2+1)%7][6][1]]+([quanto[6][0]] if c=='guarulhos' else [])
-        dets=det(f'{nome} em {cn}: como atendemos',par(L[srv,c]),True)+det('Bairros atendidos',par(B[c]+'. Não achou o seu? Pergunte no WhatsApp.'))
-        links=[('Qual é o seu caso?',[(pslug(p),K[p[0]]) for p in PR[srv]]),('Outras cidades',[(hubslug(srv,d),f'{nome} em {dn}') for d,dn in C.items() if d!=c])]
-        title=f'{KW[srv][0]} em {cn}: 24h no WhatsApp | URGI'
-        desc=corta(f'{x["emp"]} em {cn}, com atendimento 24 horas. {lead} Chame no WhatsApp e receba o valor antes.')
-        page(hubslug(srv,c),srv,f'{nome} em {cn}',(x['hub'],f'em {cn}?' if len(cn)<11 else f'em {"Itaquá" if c.startswith("ita") else "Mogi"}?',x['fim']),title,desc,x['sub'],cn,f'{msg} em {cn}.',dets,fq,links,[('Serviços',BASE)],kwsec(srv,'em '+cn))
-    for p in PR[srv]:
-        slug,_,h1a,lead,ag,res,fq=p; pr=slug.startswith('quanto')
-        dets=det('O valor muda com o quê?' if pr else 'O que pode ser',par(lead),True)+det('Antes de fechar' if pr else 'Enquanto espera','<ol>'+''.join(f'<li>{e(z)}</li>' for z in ag)+'</ol>')+det('Como funciona na URGI' if pr else 'Como resolvemos',par(res))
-        viz=[q for q in PR[srv] if q is not p]
-        links=[('Outro problema?',[(hubslug(srv),f'{x["hub"]} em Guarulhos')]+[(pslug(q),K[q[0]]) for q in viz])]
-        g='' if 'Dutra' in K[slug] else ' em Guarulhos'
-        fim=('Receba no','WhatsApp.') if pr or slug=='tamanho-de-cacamba' else ('Dá para','salvar.') if slug=='xx' else x['fim']
-        t=f'{K[slug]}{g}? {x["hub"]} | URGI'
-        if pr: t=f'{K[slug]}{g}: receba no WhatsApp | URGI'
-        desc=corta(f'{K[slug]}{g}? A URGI é uma empresa que vai até você, 24 horas. Chame no WhatsApp, mande uma foto e receba o valor antes.' if srv!='cacamba' else f'{K[slug]}{g}? A URGI entrega, retira e descarta em um valor só. Chame no WhatsApp e receba o valor antes.')
-        if pr: desc=corta(f'{K[slug]}{g}: mande uma foto no WhatsApp e receba a previsão antes da visita. A URGI atende 24 horas, com Pix, cartão e CNPJ.')
-        if slug=='quanto-custa-cacamba': desc=f'{K[slug]}{g}: valor único com entrega, retirada e descarte. Chame a URGI no WhatsApp e receba o valor antes.'
-        page(pslug(p),srv,h1a,(K[slug],'em Guarulhos?' if g else 'ou na Ayrton?',fim),t,desc,x['sub'],'Guarulhos',f'{msg} em Guarulhos. Meu caso: {K[slug].lower()}.' if g else f'{msg}. Meu caso: carro quebrou na rodovia.',dets,fq,links,[('Serviços',BASE),(S[srv][0],BASE+hubslug(srv)+'/')])
 # ---------- fila de lugares: publica N por dia (ritmo.json)
 GEO=json.load(open(AQUI+'/geo.json')); RIT=json.load(open(AQUI+'/ritmo.json'))
 def h(t): return zlib.crc32(t.encode())
@@ -115,6 +91,31 @@ def agenda():
         n+=q; d+=datetime.timedelta(days=1)
     return r
 PUB=agenda(); NO={f"{s}-{x['s']}" for (x,s),_ in PUB}|{hubslug(s,c) for s in S for c in C}
+for srv,(nome,tit,lead,msg) in S.items():
+    x=X[srv]
+    for c,cn in C.items():
+        quanto=[p for p in PR[srv] if p[0].startswith('quanto')][0]
+        k=list(C).index(c); src=[p for p in PR[srv] if not p[0].startswith('quanto')]
+        fq=[src[(k*2)%7][6][0],src[(k*2+1)%7][6][1]]+([quanto[6][0]] if c=='guarulhos' else [])
+        dets=det(f'{nome} em {cn}: como atendemos',par(L[srv,c]),True)+det('Bairros atendidos',par(B[c]+'. Não achou o seu? Pergunte no WhatsApp.'))
+        bz=[(f"{srv}-{y['s']}",y['n']) for (y,q),_ in PUB if q==srv and c=='guarulhos' and y['f']=='g']; bc=[(f"{srv}-{y['s']}",y['n']) for (y,q),_ in PUB if q==srv and c=='guarulhos' and y['f']=='c']
+        links=[('Qual é o seu caso?',[(pslug(p),K[p[0]]) for p in PR[srv]])]+([(f'{nome} por bairro de Guarulhos',bz)] if bz else [])+([(f'{nome} em outras cidades',bc)] if bc else [])+[('Outras cidades',[(hubslug(srv,d),f'{nome} em {dn}') for d,dn in C.items() if d!=c])]
+        title=f'{KW[srv][0]} em {cn}: 24h no WhatsApp | URGI'
+        desc=corta(f'{x["emp"]} em {cn}, com atendimento 24 horas. {lead} Chame no WhatsApp e receba o valor antes.')
+        page(hubslug(srv,c),srv,f'{nome} em {cn}',(x['hub'],f'em {cn}?' if len(cn)<11 else f'em {"Itaquá" if c.startswith("ita") else "Mogi"}?',x['fim']),title,desc,x['sub'],cn,f'{msg} em {cn}.',dets,fq,links,[('Serviços',BASE)],kwsec(srv,'em '+cn))
+    for p in PR[srv]:
+        slug,_,h1a,lead,ag,res,fq=p; pr=slug.startswith('quanto')
+        dets=det('O valor muda com o quê?' if pr else 'O que pode ser',par(lead),True)+det('Antes de fechar' if pr else 'Enquanto espera','<ol>'+''.join(f'<li>{e(z)}</li>' for z in ag)+'</ol>')+det('Como funciona na URGI' if pr else 'Como resolvemos',par(res))
+        viz=[q for q in PR[srv] if q is not p]
+        links=[('Outro problema?',[(hubslug(srv),f'{x["hub"]} em Guarulhos')]+[(pslug(q),K[q[0]]) for q in viz])]
+        g='' if 'Dutra' in K[slug] else ' em Guarulhos'
+        fim=('Receba no','WhatsApp.') if pr or slug=='tamanho-de-cacamba' else ('Dá para','salvar.') if slug=='xx' else x['fim']
+        t=f'{K[slug]}{g}? {x["hub"]} | URGI'
+        if pr: t=f'{K[slug]}{g}: receba no WhatsApp | URGI'
+        desc=corta(f'{K[slug]}{g}? A URGI é uma empresa que vai até você, 24 horas. Chame no WhatsApp, mande uma foto e receba o valor antes.' if srv!='cacamba' else f'{K[slug]}{g}? A URGI entrega, retira e descarta em um valor só. Chame no WhatsApp e receba o valor antes.')
+        if pr: desc=corta(f'{K[slug]}{g}: mande uma foto no WhatsApp e receba a previsão antes da visita. A URGI atende 24 horas, com Pix, cartão e CNPJ.')
+        if slug=='quanto-custa-cacamba': desc=f'{K[slug]}{g}: valor único com entrega, retirada e descarte. Chame a URGI no WhatsApp e receba o valor antes.'
+        page(pslug(p),srv,h1a,(K[slug],'em Guarulhos?' if g else 'ou na Ayrton?',fim),t,desc,x['sub'],'Guarulhos',f'{msg} em Guarulhos. Meu caso: {K[slug].lower()}.' if g else f'{msg}. Meu caso: carro quebrou na rodovia.',dets,fq,links,[('Serviços',BASE),(S[srv][0],BASE+hubslug(srv)+'/')])
 def radar(x):
     v=x['viz'][:8]; R=max(km(x['g'],y['g']) for y in v) or 1; o=[]; box=[(250,188,350,232)]
     for y in v:
